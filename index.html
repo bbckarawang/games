@@ -1,0 +1,2558 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>THE TIME TRAVELER'S HEIST: 16 Tenses Tactical Engine</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Orbitron (Cyber Headers), Plus Jakarta Sans (Clean Reading), JetBrains Mono (HUD/Data) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Orbitron:wght@600;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- PeerJS (Free WebRTC P2P Engine) -->
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+
+    <!-- QRCode.js for Instant Smartphone Scan -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- Tone.js for Synthesized Sci-Fi SFX & Bomb Ticks -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Orbitron', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'snap-in': 'snapIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+                        'glitch': 'glitch 0.35s ease-in-out infinite',
+                        'shake': 'shake 0.45s cubic-bezier(.36,.07,.19,.97) both',
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        snapIn: {
+                            '0%': { transform: 'scale(0.85) translateY(-10px)', opacity: '0' },
+                            '100%': { transform: 'scale(1) translateY(0)', opacity: '1' },
+                        },
+                        glitch: {
+                            '0%, 100%': { transform: 'translate(0)' },
+                            '20%': { transform: 'translate(-3px, 2px)' },
+                            '40%': { transform: 'translate(-3px, -2px)' },
+                            '60%': { transform: 'translate(3px, 2px)' },
+                            '80%': { transform: 'translate(3px, -2px)' },
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(6px, 0, 0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050811;
+            background-image: 
+                radial-gradient(circle at 12% 15%, rgba(6, 182, 212, 0.09) 0%, transparent 45%),
+                radial-gradient(circle at 88% 85%, rgba(139, 92, 246, 0.09) 0%, transparent 45%),
+                linear-gradient(to right, rgba(30, 41, 59, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            color: #F8FAFC;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .tactile-btn {
+            border-bottom-width: 5px;
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .tactile-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            border-bottom-width: 2px;
+        }
+
+        .glow-cyan { box-shadow: 0 0 25px rgba(6, 182, 212, 0.3); }
+        .glow-emerald { box-shadow: 0 0 25px rgba(16, 185, 129, 0.3); }
+        .glow-amber { box-shadow: 0 0 25px rgba(245, 158, 11, 0.3); }
+        .glow-rose { box-shadow: 0 0 25px rgba(244, 63, 94, 0.35); }
+        .glow-purple { box-shadow: 0 0 25px rgba(139, 92, 246, 0.3); }
+
+        #qrcode img, #qrcode canvas {
+            margin: 0 auto;
+            border-radius: 12px;
+            border: 6px solid #ffffff;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0B1120; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #06B6D4; }
+
+        /* Dedicated Print Media Styling for A4 Victory Badges */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                background-image: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #print-badges-sheet {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 16px !important;
+                padding: 10px !important;
+            }
+            .print-badge-card {
+                border: 3px solid #0f172a !important;
+                background: #f8fafc !important;
+                color: #0f172a !important;
+                break-inside: avoid;
+                box-shadow: none !important;
+            }
+            .print-badge-card * {
+                color: #0f172a !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between select-none overflow-x-hidden">
+
+    <!-- CUSTOM SCI-FI TOAST NOTIFICATION CONTAINER (ZERO DEFAULT ALERTS) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print"></div>
+
+    <!-- CUSTOM SCI-FI CONFIRMATION MODAL -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 no-print">
+        <div class="max-w-md w-full rounded-2xl bg-slate-900 border-2 border-cyan-500/60 p-6 shadow-2xl glow-cyan animate-snap-in space-y-4">
+            <div class="flex items-center gap-3 text-cyan-400">
+                <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                <h3 id="modal-title" class="font-display font-bold text-lg text-white uppercase">SYSTEM PROMPT</h3>
+            </div>
+            <p id="modal-body" class="text-slate-300 text-sm sm:text-base leading-relaxed"></p>
+            <div class="flex justify-end gap-3 pt-2">
+                <button id="modal-cancel-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs font-bold">
+                    CANCEL
+                </button>
+                <button id="modal-confirm-btn" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-mono text-xs font-extrabold">
+                    CONFIRM
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- VIEW 0: LANDING ROLE SELECTOR (HOST PROJECTOR vs CLIENT AGENT)            -->
+    <!-- ========================================================================= -->
+    <div id="view-landing" class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+        <div class="max-w-4xl w-full text-center space-y-8 animate-snap-in">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 font-mono text-xs uppercase tracking-widest">
+                <i class="fa-solid fa-satellite-dish animate-pulse"></i> P2P WebRTC Tactical Engine // Zero Server
+            </div>
+
+            <div class="space-y-3">
+                <h1 class="font-display font-black text-3xl sm:text-5xl md:text-6xl text-white tracking-tight leading-tight">
+                    THE TIME TRAVELER'S <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-400">HEIST</span>
+                </h1>
+                <p class="font-mono text-sm sm:text-lg text-slate-400">
+                    16 Tenses Gamified Classroom Arena — Proyektor Host & Mobile Controllers
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto pt-4">
+                <!-- HOST CARD -->
+                <div onclick="startAsHost()" class="tactile-btn cursor-pointer group rounded-3xl bg-slate-900/90 border-2 border-cyan-500/50 hover:border-cyan-400 p-7 text-left space-y-4 glow-cyan">
+                    <div class="w-14 h-14 rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-3xl group-hover:scale-110 transition">
+                        <i class="fa-solid fa-tv"></i>
+                    </div>
+                    <div>
+                        <span class="font-mono text-xs text-cyan-400 font-bold uppercase">UNTUK LAPTOP GURU / PROYEKTOR</span>
+                        <h2 class="font-display font-black text-2xl text-white mt-1">HOST GAME</h2>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Buka Room P2P baru, tampilkan QR Code di proyektor, dan kendalikan ke-4 fase misi serta papan skor XP langsung.
+                    </p>
+                    <div class="pt-2 font-mono text-xs font-bold text-cyan-300 flex items-center gap-2">
+                        <span>CREATE P2P ROOM</span> <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- CLIENT CARD -->
+                <div onclick="showClientJoinScreen('')" class="tactile-btn cursor-pointer group rounded-3xl bg-slate-900/90 border-2 border-emerald-500/50 hover:border-emerald-400 p-7 text-left space-y-4 glow-emerald">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-3xl group-hover:scale-110 transition">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                    </div>
+                    <div>
+                        <span class="font-mono text-xs text-emerald-400 font-bold uppercase">UNTUK HP SISWA (5 AGEN)</span>
+                        <h2 class="font-display font-black text-2xl text-white mt-1">JOIN ROOM</h2>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Scan QR Code di layar proyektor atau masukkan Kode Room untuk memilih Avatar Agen Waktu dan bergabung ke arena!
+                    </p>
+                    <div class="pt-2 font-mono text-xs font-bold text-emerald-300 flex items-center gap-2">
+                        <span>ENTER AGENT PORTAL</span> <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resume Previous Host Session Banner (if exists in localStorage) -->
+            <div id="resume-host-banner" class="hidden max-w-xl mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/40 p-4 flex items-center justify-between gap-4">
+                <div class="text-left">
+                    <div class="font-mono text-xs text-amber-400 font-bold">SAVED SESSION DETECTED</div>
+                    <div class="text-sm text-white">Lanjutkan room sebelumnya (<span id="saved-room-code" class="font-mono font-bold text-amber-300"></span>)?</div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="resumeHostSession()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-mono text-xs font-extrabold">RESUME</button>
+                    <button onclick="clearSavedHostSession()" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-400 font-mono text-xs">RESET</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- VIEW 1: HOST PROJECTOR ARENA (MAIN GAME ENGINE)                           -->
+    <!-- ========================================================================= -->
+    <div id="view-host" class="hidden min-h-screen flex flex-col justify-between">
+        
+        <!-- PERSISTENT TOP HUD BAR -->
+        <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-5 py-2.5 no-print">
+            <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+                
+                <!-- Room Code & Connection Status -->
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-slate-950 font-black text-lg">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono text-[10px] uppercase tracking-widest text-slate-400">ROOM CODE:</span>
+                            <span id="host-room-badge" class="font-mono font-black text-sm sm:text-base text-cyan-400 bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-500/40 tracking-wider">
+                                INIT...
+                            </span>
+                            <span id="host-peer-status" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" title="P2P Network Status"></span>
+                        </div>
+                        <h1 class="font-display font-bold text-xs sm:text-sm text-white tracking-wide">
+                            TIME TRAVELER'S HEIST
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Stage Switcher Navigation -->
+                <nav class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-1">
+                    <button onclick="hostSwitchStage('lobby')" id="stage-tab-lobby" class="host-tab px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold border transition">
+                        <i class="fa-solid fa-qrcode mr-1"></i>LOBBY
+                    </button>
+                    <button onclick="hostSwitchStage('phase1')" id="stage-tab-phase1" class="host-tab px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold border transition">
+                        P1: TIME CODE
+                    </button>
+                    <button onclick="hostSwitchStage('phase2')" id="stage-tab-phase2" class="host-tab px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold border transition">
+                        P2: AUCTION
+                    </button>
+                    <button onclick="hostSwitchStage('sidequest')" id="stage-tab-sidequest" class="host-tab px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold border transition">
+                        <i class="fa-solid fa-mug-hot mr-1"></i>SIDE QUEST
+                    </button>
+                    <button onclick="hostSwitchStage('phase3')" id="stage-tab-phase3" class="host-tab px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold border transition">
+                        P3: MYSTERY
+                    </button>
+                    <button onclick="hostSwitchStage('phase4')" id="stage-tab-phase4" class="host-tab px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold border transition">
+                        P4: BOMB
+                    </button>
+                    <button onclick="hostSwitchStage('podium')" id="stage-tab-podium" class="host-tab px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold border transition">
+                        <i class="fa-solid fa-trophy mr-1"></i>PODIUM
+                    </button>
+                </nav>
+
+                <!-- Sound & Quick Actions -->
+                <div class="flex items-center gap-2">
+                    <button onclick="hostAddDemoBot()" title="Tambah Agen Simulasi (Jika HP siswa mati)" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono text-xs flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-robot text-cyan-400"></i> <span class="hidden md:inline">+BOT</span>
+                    </button>
+                    <button onclick="confirmResetAllXP()" title="Reset Semua XP ke 0" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-rose-950/50 border border-slate-700 hover:border-rose-500/50 text-slate-300 font-mono text-xs transition">
+                        <i class="fa-solid fa-rotate-left text-rose-400"></i>
+                    </button>
+                    <button onclick="toggleSound()" id="host-sound-btn" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 text-cyan-400 flex items-center justify-center">
+                        <i id="host-sound-icon" class="fa-solid fa-volume-high text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- PERSISTENT LIVE AGENT LEADERBOARD RIBBON (ALWAYS VISIBLE ON HOST) -->
+        <section class="bg-slate-900/70 border-b border-slate-800/80 px-3 sm:px-5 py-2.5 no-print">
+            <div class="max-w-[1440px] mx-auto">
+                <div id="host-leaderboard-ribbon" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <!-- Dynamic Agent Cards Injected Here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN HOST STAGE CONTENT AREA -->
+        <main class="flex-grow max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-5">
+
+            <!-- ================================================================= -->
+            <!-- HOST STAGE: LOBBY (QR CODE & AGENT ROSTER)                        -->
+            <!-- ================================================================= -->
+            <div id="host-stage-lobby" class="host-stage-panel space-y-6 animate-snap-in">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    
+                    <!-- QR Code Join Portal -->
+                    <div class="lg:col-span-5 rounded-3xl bg-slate-900/90 border-2 border-cyan-500/40 p-6 text-center space-y-4 glow-cyan">
+                        <div class="font-mono text-xs text-cyan-400 font-bold uppercase tracking-widest">
+                            SCAN DENGAN KAMERA HP UNTUK JOIN
+                        </div>
+                        <div id="qrcode" class="py-2 flex justify-center"></div>
+                        <div class="bg-slate-950 rounded-2xl p-3.5 border border-slate-800 space-y-1">
+                            <div class="font-mono text-[11px] text-slate-400 uppercase">ATAU MASUKKAN KODE ROOM:</div>
+                            <div id="lobby-big-code" class="font-display font-black text-3xl sm:text-4xl text-amber-400 tracking-widest">
+                                ------
+                            </div>
+                        </div>
+                        <button onclick="copyRoomLink()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-mono text-xs font-bold border border-slate-700 transition">
+                            <i class="fa-solid fa-link mr-1.5"></i> COPY LINK UNDANGAN ROOM
+                        </button>
+                    </div>
+
+                    <!-- Mission Briefing & Start Trigger -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 space-y-4">
+                            <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 font-mono text-xs font-bold">
+                                TARGET: 5 TIME AGENTS // DURASI: 3 JAM
+                            </span>
+                            <h2 class="font-display font-black text-2xl sm:text-4xl text-white leading-tight">
+                                MISSION: <span class="text-cyan-400">CHRONOS HEIST</span>
+                            </h2>
+                            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                                Selamat datang di markas Biro Waktu. Kalian akan bertarung secara individu mengumpulkan <strong>XP</strong> melewati 4 fase ujian 16 Tenses dan 1 misi rahasia saat istirahat. Gunakan kartu <strong>Power-Up</strong> untuk menyabotase lawan!
+                            </p>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
+                                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                    <div class="font-mono text-[10px] text-cyan-400 font-bold">PHASE 1</div>
+                                    <div class="font-bold text-xs text-white mt-0.5">Time Code Puzzle</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                    <div class="font-mono text-[10px] text-emerald-400 font-bold">PHASE 2</div>
+                                    <div class="font-bold text-xs text-white mt-0.5">Chronos Auction</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                    <div class="font-mono text-[10px] text-purple-400 font-bold">PHASE 3</div>
+                                    <div class="font-bold text-xs text-white mt-0.5">Murder Mystery</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                    <div class="font-mono text-[10px] text-rose-400 font-bold">PHASE 4</div>
+                                    <div class="font-bold text-xs text-white mt-0.5">Bomb Defusal</div>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800">
+                                <div class="font-mono text-xs text-slate-400">
+                                    Agen Terhubung: <strong id="lobby-player-count" class="text-emerald-400 text-base">0</strong> / 5
+                                </div>
+                                <button onclick="hostSwitchStage('phase1')" class="tactile-btn px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 border-emerald-800 font-display font-black text-sm sm:text-base tracking-wide shadow-lg shadow-cyan-500/25">
+                                    MULAI PHASE 1: TIME CODE <i class="fa-solid fa-play ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================================================================= -->
+            <!-- HOST STAGE: PHASE 1 — CRACKING THE TIME CODE (SPEED PUZZLE)       -->
+            <!-- ================================================================= -->
+            <div id="host-stage-phase1" class="host-stage-panel hidden space-y-4 animate-snap-in">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                    <div>
+                        <span class="font-mono text-xs text-cyan-400 font-bold uppercase">PHASE 1 // SPEED PUZZLE & BUZZER BATTLE</span>
+                        <h2 class="font-display font-bold text-xl sm:text-2xl text-white">CRACKING THE TIME CODE (+50 XP / KARTU)</h2>
+                    </div>
+
+                    <!-- Active Buzzer Winner Banner -->
+                    <div id="p1-buzzer-banner" class="flex items-center gap-3 px-4 py-2 rounded-xl bg-slate-950 border border-slate-700">
+                        <span class="font-mono text-xs text-slate-400">BUZZER STATUS:</span>
+                        <span id="p1-buzzer-winner-text" class="font-display font-bold text-sm text-amber-400">MENUNGGU PEMAIN MENEKAN TOMBOL...</span>
+                        <button onclick="resetPhase1Buzzer()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300">
+                            RESET BUZZER
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <!-- Active Sentence Card Deck (4 Cols) -->
+                    <div class="lg:col-span-4 rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-xs font-bold text-amber-400">KARTU KALIMAT AKTIF</span>
+                                <span id="p1-deck-counter" class="font-mono text-xs text-slate-400">1 / 16</span>
+                            </div>
+
+                            <div id="p1-active-card" class="rounded-2xl bg-gradient-to-br from-slate-950 to-slate-900 border-2 border-cyan-500/60 p-5 min-h-[160px] flex flex-col justify-center text-center shadow-xl glow-cyan">
+                                <p id="p1-card-sentence" class="text-lg sm:text-xl font-bold text-white leading-relaxed">
+                                    "Loading card..."
+                                </p>
+                                <span id="p1-card-hint" class="font-mono text-xs text-cyan-400 mt-3">
+                                    Klik kotak yang tepat di Matriks 4x4!
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="text-xs font-mono text-slate-400 text-center">
+                                Pilih kartu lain atau lewati kartu ini:
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="prevPhase1Card()" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 font-mono text-xs font-bold text-slate-200">
+                                    <i class="fa-solid fa-chevron-left mr-1"></i> PREV CARD
+                                </button>
+                                <button onclick="nextPhase1Card()" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 font-mono text-xs font-bold text-slate-200">
+                                    NEXT CARD <i class="fa-solid fa-chevron-right ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4x4 Interactive Target Grid (8 Cols) -->
+                    <div class="lg:col-span-8 rounded-2xl bg-slate-900/90 border border-slate-800 p-3 sm:p-4 overflow-x-auto">
+                        <table class="w-full min-w-[650px] border-separate border-spacing-1.5">
+                            <thead>
+                                <tr>
+                                    <th class="p-2 text-left font-mono text-[11px] text-slate-500">WAKTU \ SIFAT</th>
+                                    <th class="p-2 rounded-lg bg-slate-950 font-display text-xs text-cyan-400">SIMPLE</th>
+                                    <th class="p-2 rounded-lg bg-slate-950 font-display text-xs text-emerald-400">CONTINUOUS</th>
+                                    <th class="p-2 rounded-lg bg-slate-950 font-display text-xs text-amber-400">PERFECT</th>
+                                    <th class="p-2 rounded-lg bg-slate-950 font-display text-xs text-purple-400">PERFECT CONT.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="p1-matrix-grid">
+                                <!-- 4x4 Cells Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================================================================= -->
+            <!-- HOST STAGE: PHASE 2 — CHRONOS AUCTION (SECRET WAGERS)             -->
+            <!-- ================================================================= -->
+            <div id="host-stage-phase2" class="host-stage-panel hidden space-y-5 animate-snap-in">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                    <div>
+                        <span class="font-mono text-xs text-emerald-400 font-bold uppercase">PHASE 2 // LELANG KALIMAT JEBAKAN</span>
+                        <h2 class="font-display font-bold text-xl sm:text-2xl text-white">CHRONOS AUCTION (TARUHAN GANDA)</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="p2-question-counter" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 font-mono text-xs font-bold text-amber-400">
+                            ITEM 1 / 10
+                        </span>
+                        <button onclick="openPhase2Betting()" id="p2-btn-open" class="tactile-btn px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 border-cyan-800 font-mono text-xs font-extrabold">
+                            <i class="fa-solid fa-gavel mr-1"></i> BUKA TARUHAN HP
+                        </button>
+                        <button onclick="revealPhase2Verdict()" id="p2-btn-reveal" class="tactile-btn px-4 py-2 rounded-xl bg-amber-500 text-slate-950 border-amber-800 font-mono text-xs font-extrabold">
+                            <i class="fa-solid fa-eye mr-1"></i> REVEAL VERDICT
+                        </button>
+                        <button onclick="nextPhase2Item()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-mono text-xs font-bold">
+                            NEXT <i class="fa-solid fa-forward ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Auction Stage Display -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-7 rounded-3xl bg-slate-900/95 border-2 border-amber-500/40 p-6 sm:p-8 flex flex-col justify-between space-y-6 glow-amber">
+                        <div class="space-y-2">
+                            <span class="font-mono text-xs text-amber-400 uppercase tracking-widest">ARTEFAK KALIMAT YANG DILELANG:</span>
+                            <blockquote id="p2-sentence-display" class="text-2xl sm:text-3xl font-extrabold text-white leading-snug pt-2">
+                                "Loading auction sentence..."
+                            </blockquote>
+                        </div>
+
+                        <!-- Verdict Box (Hidden until Reveal) -->
+                        <div id="p2-verdict-box" class="hidden rounded-2xl p-5 border-2 animate-snap-in space-y-2">
+                            <div id="p2-verdict-badge" class="font-display font-black text-xl uppercase"></div>
+                            <p id="p2-verdict-explanation" class="text-sm sm:text-base text-slate-200"></p>
+                        </div>
+                    </div>
+
+                    <!-- Live Player Wagers Board -->
+                    <div class="lg:col-span-5 rounded-3xl bg-slate-900/90 border border-slate-800 p-5 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <span class="font-mono text-xs font-bold text-cyan-400 uppercase">STATUS TARUHAN AGEN</span>
+                            <span id="p2-bets-count" class="font-mono text-xs text-slate-400">0 Terkunci</span>
+                        </div>
+                        <div id="p2-wagers-list" class="space-y-2.5">
+                            <!-- Live bet status per player -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================================================================= -->
+            <!-- HOST STAGE: SIDE QUEST (BREAK MISSION & SEALED VAULT)             -->
+            <!-- ================================================================= -->
+            <div id="host-stage-sidequest" class="host-stage-panel hidden space-y-5 animate-snap-in">
+                <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-purple-950/30 to-slate-900 border-2 border-purple-500/40 p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 glow-purple">
+                    <div class="space-y-1.5">
+                        <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-purple-500/20 text-purple-300 font-mono text-xs font-bold">
+                            <i class="fa-solid fa-mug-hot"></i> BREAK TIME SIDE QUEST (+300 XP + POWER-UP CARD)
+                        </div>
+                        <h2 class="font-display font-black text-2xl sm:text-3xl text-white">
+                            MISI: PAST FUTURE PERFECT CONTINUOUS ABSURD
+                        </h2>
+                        <p class="text-slate-300 text-sm sm:text-base">
+                            Buat 1 kalimat <strong>Past Future Perfect Continuous</strong> (<code class="text-amber-300 font-mono">would have been + V-ing</code>) paling kocak/absurd tentang teman di kelas ini, lalu kirim dari HP kalian!
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2.5 shrink-0">
+                        <button onclick="broadcastSideQuestOpen()" class="tactile-btn px-4 py-3 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 border-purple-800 font-mono text-xs font-extrabold">
+                            <i class="fa-solid fa-paper-plane mr-1"></i> KIRIM MISI KE HP
+                        </button>
+                        <button onclick="unlockAllSideQuestVaults()" class="tactile-btn px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-amber-800 font-mono text-xs font-extrabold">
+                            <i class="fa-solid fa-vault mr-1"></i> BUKA BRANKAS (AFTER BREAK)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sealed Vault Submissions Grid -->
+                <div id="sq-submissions-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Vault cards injected here -->
+                </div>
+            </div>
+
+            <!-- ================================================================= -->
+            <!-- HOST STAGE: PHASE 3 — MULTIVERSE MURDER MYSTERY                   -->
+            <!-- ================================================================= -->
+            <div id="host-stage-phase3" class="host-stage-panel hidden space-y-5 animate-snap-in">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                    <div>
+                        <span class="font-mono text-xs text-rose-400 font-bold uppercase">PHASE 3 // INTEROGASI ALIBI 16 TENSES</span>
+                        <h2 class="font-display font-bold text-xl sm:text-2xl text-white">MULTIVERSE MURDER MYSTERY (+500 XP)</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="assignMurderMysteryRoles()" class="tactile-btn px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white border-rose-900 font-mono text-xs font-extrabold">
+                            <i class="fa-solid fa-user-secret mr-1"></i> BAGIKAN PERAN RAHASIA KE HP
+                        </button>
+                        <button onclick="openMurderMysteryVoting()" class="tactile-btn px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 border-cyan-800 font-mono text-xs font-extrabold">
+                            <i class="fa-solid fa-check-to-slot mr-1"></i> BUKA VOTING PELAKU
+                        </button>
+                        <button onclick="revealMurderMysteryCulprit()" class="tactile-btn px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-amber-800 font-mono text-xs font-extrabold">
+                            <i class="fa-solid fa-mask mr-1"></i> UNMASK CULPRIT
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Crime Scene Dossier & Interrogation Prompts -->
+                    <div class="lg:col-span-7 rounded-3xl bg-slate-900/90 border border-slate-800 p-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <span class="font-mono text-xs text-rose-400 font-bold uppercase">
+                                <i class="fa-solid fa-file-shield mr-1"></i> CRIME SCENE DOSSIER // CHRONOS VAULT #09
+                            </span>
+                            <span class="font-mono text-xs text-slate-400">1 TIME THIEF TERSEMBUNYI</span>
+                        </div>
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                            <strong>KRONOLOGI KEJADIAN:</strong> Berlian Waktu dicuri tepat saat alarm markas berbunyi tadi pagi! Salah satu dari kalian adalah <strong>THE TIME THIEF</strong> dengan alibi palsu. Saling interogasi menggunakan pertanyaan wajib di bawah ini:
+                        </p>
+
+                        <div class="space-y-2.5 pt-2">
+                            <div class="p-3.5 rounded-xl bg-slate-950 border-l-4 border-cyan-400">
+                                <div class="font-mono text-[10px] text-cyan-400 font-bold">PAST PERFECT CONTINUOUS</div>
+                                <div class="text-sm sm:text-base font-bold text-white">"What <span class="text-cyan-300">had you been doing</span> for 2 hours before the vault alarm rang?"</div>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-950 border-l-4 border-emerald-400">
+                                <div class="font-mono text-[10px] text-emerald-400 font-bold">PRESENT PERFECT</div>
+                                <div class="text-sm sm:text-base font-bold text-white">"Where <span class="text-emerald-300">have you hidden</span> your timeline logs since this morning?"</div>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-950 border-l-4 border-amber-400">
+                                <div class="font-mono text-[10px] text-amber-400 font-bold">FUTURE CONTINUOUS</div>
+                                <div class="text-sm sm:text-base font-bold text-white">"What <span class="text-amber-300">will you be doing</span> at 9 PM tonight when the portal closes?"</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Investigation & Voting Status -->
+                    <div class="lg:col-span-5 rounded-3xl bg-slate-900/90 border border-slate-800 p-6 flex flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <h3 class="font-display font-bold text-base text-white uppercase">STATUS VOTING & INVESTIGASI</h3>
+                            <div id="p3-voting-board" class="space-y-2.5">
+                                <!-- Voting progress injected here -->
+                            </div>
+                        </div>
+
+                        <div id="p3-culprit-reveal-box" class="hidden rounded-2xl bg-rose-950/60 border-2 border-rose-500 p-4 text-center animate-snap-in">
+                            <div class="font-mono text-xs text-rose-300 uppercase">THE TIME THIEF IS:</div>
+                            <div id="p3-culprit-name" class="font-display font-black text-2xl text-white mt-1">---</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================================================================= -->
+            <!-- HOST STAGE: PHASE 4 — BOSS BATTLE: BOMB DEFUSAL                   -->
+            <!-- ================================================================= -->
+            <div id="host-stage-phase4" class="host-stage-panel hidden space-y-5 animate-snap-in">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                    <div>
+                        <span class="font-mono text-xs text-rose-500 font-bold uppercase animate-pulse">FINAL BOSS BATTLE // KEEP TALKING & NOBODY EXPLODES</span>
+                        <h2 class="font-display font-bold text-xl sm:text-2xl text-white">CHRONOS BOMB DEFUSAL (+400 XP)</h2>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="p4-defuser-select" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono text-xs font-bold">
+                            <option value="">-- PILIH DEFUSER (HP) --</option>
+                        </select>
+                        <button onclick="startBombRound()" class="tactile-btn px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white border-rose-900 font-mono text-xs font-extrabold">
+                            <i class="fa-solid fa-bomb mr-1"></i> ARM BOMB (3:00)
+                        </button>
+                        <button onclick="nextBombPrompt()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-mono text-xs font-bold">
+                            NEXT PROMPT
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Digital Bomb Countdown & Strikes (5 Cols) -->
+                    <div class="lg:col-span-5 rounded-3xl bg-slate-950 border-4 border-rose-600/70 p-6 flex flex-col items-center justify-between text-center space-y-5 glow-rose">
+                        <div class="w-full flex items-center justify-between">
+                            <span class="font-mono text-xs text-rose-400 font-bold">STRIKES (MAX 3):</span>
+                            <div id="p4-strikes-display" class="flex gap-2">
+                                <span class="w-6 h-6 rounded bg-slate-900 border border-slate-700 flex items-center justify-center font-mono text-xs text-slate-600">X</span>
+                                <span class="w-6 h-6 rounded bg-slate-900 border border-slate-700 flex items-center justify-center font-mono text-xs text-slate-600">X</span>
+                                <span class="w-6 h-6 rounded bg-slate-900 border border-slate-700 flex items-center justify-center font-mono text-xs text-slate-600">X</span>
+                            </div>
+                        </div>
+
+                        <div class="py-4 px-8 rounded-2xl bg-black border-2 border-rose-500/40 w-full">
+                            <div id="p4-bomb-timer" class="font-mono font-black text-5xl sm:text-6xl text-rose-500 tracking-widest">
+                                03:00
+                            </div>
+                        </div>
+
+                        <div class="w-full space-y-2">
+                            <div class="font-mono text-xs text-slate-400">
+                                DEFUSER AKTIF: <strong id="p4-active-defuser-name" class="text-amber-400">BELUM DIPILIH</strong>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 pt-2">
+                                <button onclick="bombDefusedSuccess()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-extrabold">
+                                    <i class="fa-solid fa-shield-check mr-1"></i> MANUAL DEFUSE
+                                </button>
+                                <button onclick="triggerBombStrike()" class="py-2.5 rounded-xl bg-rose-900/80 hover:bg-rose-800 text-rose-200 font-mono text-xs font-extrabold">
+                                    <i class="fa-solid fa-bolt mr-1"></i> ADD STRIKE
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Experts Manual Blueprint on Projector (7 Cols) -->
+                    <div class="lg:col-span-7 rounded-3xl bg-slate-900/90 border border-slate-800 p-6 flex flex-col justify-between space-y-5">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 font-mono text-xs font-bold">
+                                    EXPERTS MANUAL // JANGAN LANGSUNG TERJEMAHKAN!
+                                </span>
+                                <span id="p4-prompt-counter" class="font-mono text-xs text-slate-400">BOMB #1</span>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                                <div class="font-mono text-xs text-slate-400">KALIMAT TARGET (INDONESIA):</div>
+                                <p id="p4-indo-prompt" class="text-xl sm:text-2xl font-extrabold text-white">
+                                    "Aku sudah akan menunggumu selama 2 jam."
+                                </p>
+                                <div class="pt-2 flex flex-wrap items-center gap-2">
+                                    <span class="font-mono text-xs text-cyan-400">TARGET TENSE:</span>
+                                    <span id="p4-target-tense" class="px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono text-xs font-bold">
+                                        FUTURE PERFECT CONTINUOUS
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Defuser Progress -->
+                        <div class="space-y-2">
+                            <div class="font-mono text-xs text-emerald-400 font-bold uppercase">
+                                URUTAN KABEL YANG DIPOTONG DEFUSER DI HP:
+                            </div>
+                            <div id="p4-cut-wires-display" class="min-h-[56px] p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center gap-2">
+                                <span class="font-mono text-xs text-slate-500">Menunggu Defuser memotong kabel di HP...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================================================================= -->
+            <!-- HOST STAGE: PODIUM & PRINTABLE PDF BADGES                         -->
+            <!-- ================================================================= -->
+            <div id="host-stage-podium" class="host-stage-panel hidden space-y-6 animate-snap-in">
+                <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900/90 border border-amber-500/40 rounded-2xl p-5 no-print">
+                    <div>
+                        <span class="font-mono text-xs text-amber-400 font-bold uppercase">MISSION ACCOMPLISHED // HALL OF FAME</span>
+                        <h2 class="font-display font-black text-2xl sm:text-3xl text-white">CHRONOS HEIST VICTORY PODIUM</h2>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <input type="text" id="commander-name-input" oninput="renderPodiumBadges()" placeholder="Nama Guru (Commander)..." value="Time Bureau Commander" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono text-xs focus:border-cyan-400 outline-none">
+                        <button onclick="window.print()" class="tactile-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 border-orange-800 font-display font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-amber-500/20">
+                            <i class="fa-solid fa-file-pdf"></i> PRINT / SAVE PDF BADGES
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Printable Badges Grid -->
+                <div id="print-badges-sheet" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Victory Badges Injected Here -->
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- VIEW 2: STUDENT SMARTPHONE CONTROLLER (CLIENT PORTAL)                     -->
+    <!-- ========================================================================= -->
+    <div id="view-client" class="hidden min-h-screen flex flex-col justify-between p-4 max-w-md mx-auto w-full">
+        
+        <!-- CLIENT LOGIN / AVATAR PICKER SCREEN -->
+        <div id="client-join-box" class="my-auto space-y-6 animate-snap-in">
+            <div class="text-center space-y-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[11px] font-bold">
+                    <i class="fa-solid fa-user-astronaut"></i> TIME AGENT TERMINAL
+                </div>
+                <h1 class="font-display font-black text-2xl text-white">REGISTER AGENT</h1>
+                <p class="text-xs text-slate-400">Masukkan kode room, namamu, dan pilih avatar tempur!</p>
+            </div>
+
+            <div class="rounded-3xl bg-slate-900/95 border border-slate-800 p-5 space-y-4 shadow-2xl">
+                <div>
+                    <label class="block font-mono text-[11px] text-cyan-400 font-bold uppercase mb-1">KODE ROOM (6 KARAKTER):</label>
+                    <input type="text" id="client-room-input" maxlength="10" placeholder="CONTOH: HEIST-99" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono font-bold text-center text-lg uppercase tracking-widest focus:border-cyan-400 outline-none">
+                </div>
+
+                <div>
+                    <label class="block font-mono text-[11px] text-emerald-400 font-bold uppercase mb-1">NAMA AGEN (NAMA KAMU):</label>
+                    <input type="text" id="client-name-input" maxlength="16" placeholder="Ketik namamu..." class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-sans font-bold text-base focus:border-emerald-400 outline-none">
+                </div>
+
+                <div>
+                    <label class="block font-mono text-[11px] text-amber-400 font-bold uppercase mb-2">PILIH AVATAR AGEN WAKTU:</label>
+                    <div id="client-avatar-grid" class="grid grid-cols-3 gap-2.5">
+                        <!-- 6 Cyberpunk Avatars Injected Here -->
+                    </div>
+                </div>
+
+                <button onclick="connectClientToHost()" id="client-join-btn" class="tactile-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 border-emerald-800 font-display font-black text-base tracking-wide shadow-lg shadow-emerald-500/20">
+                    JOIN ARENA <i class="fa-solid fa-bolt ml-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- CLIENT ACTIVE GAMEPLAY CONTROLLER -->
+        <div id="client-controller-box" class="hidden flex-grow flex flex-col justify-between space-y-4">
+            
+            <!-- Client Top Status Header -->
+            <header class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div id="client-hud-avatar" class="w-11 h-11 rounded-xl bg-slate-950 border border-cyan-500/40 flex items-center justify-center text-2xl">
+                        🥷
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span id="client-hud-name" class="font-display font-bold text-sm text-white">AGENT</span>
+                            <span id="client-conn-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        </div>
+                        <div class="font-mono text-xs text-amber-400 font-extrabold">
+                            <span id="client-hud-xp">0</span> XP
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="clientDisconnectReset()" title="Ganti Nama / Keluar" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-400 font-mono text-[10px]">
+                    EXIT
+                </button>
+            </header>
+
+            <!-- Client Power-Up Inventory Bar -->
+            <div id="client-powerup-bar" class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 space-y-2">
+                <div class="font-mono text-[10px] text-purple-400 font-bold uppercase flex items-center justify-between">
+                    <span><i class="fa-solid fa-wand-sparkles mr-1"></i> POWER-UP CARDS INVENTORY</span>
+                    <span id="client-pu-count">0 Kartu</span>
+                </div>
+                <div id="client-powerup-list" class="flex gap-2 overflow-x-auto pb-1">
+                    <span class="text-xs text-slate-500 font-mono">Belum ada kartu. Menangkan Side Quest!</span>
+                </div>
+            </div>
+
+            <!-- Client Dynamic Stage Screen -->
+            <main id="client-stage-screen" class="flex-grow rounded-3xl bg-slate-900/95 border border-slate-800 p-5 flex flex-col justify-center items-center text-center space-y-4">
+                <!-- Synchronized Stage Controls Injected Here -->
+            </main>
+
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- JAVASCRIPT: COMPLETE P2P ENGINE, GAME DATA, SFX & STATE PERSISTENCE       -->
+    <!-- ========================================================================= -->
+    <script>
+        // =========================================================================
+        // 1. AVATARS, POWER-UPS & CURRICULUM GAME CONTENT
+        // =========================================================================
+        const AVATARS = [
+            { id: 'ninja', icon: '🥷', name: 'Chronos Ninja', color: 'cyan' },
+            { id: 'hacker', icon: '👾', name: 'Cyber Hacker', color: 'emerald' },
+            { id: 'valkyrie', icon: '👩‍🚀', name: 'Quantum Pilot', color: 'purple' },
+            { id: 'samurai', icon: '⚔️', name: 'Neon Samurai', color: 'rose' },
+            { id: 'alchemist', icon: '🔮', name: 'Void Alchemist', color: 'amber' },
+            { id: 'mecha', icon: '🤖', name: 'Mecha Scout', color: 'blue' }
+        ];
+
+        const POWER_UPS = [
+            { id: 'steal', name: 'STEAL 200 XP', icon: 'fa-mask', desc: 'Curi 200 XP dari pemain dengan skor tertinggi!' },
+            { id: 'double', name: 'DOUBLE XP', icon: 'fa-angles-up', desc: 'Gandakan perolehan XP berikutnya (+150 XP Bonus)!' },
+            { id: 'freeze', name: 'GLITCH SABOTAGE', icon: 'fa-bolt', desc: 'Kirim serangan glitch ke layar pemain teratas!' }
+        ];
+
+        // PHASE 1: 16 Tenses Speed Puzzle Cards
+        const PHASE1_CARDS = [
+            { id: 0, r: 0, c: 0, sentence: "She streams Valorant every night at 8 PM.", tense: "Simple Present" },
+            { id: 1, r: 0, c: 1, sentence: "Look! Our team is pushing the mid lane right now.", tense: "Present Continuous" },
+            { id: 2, r: 0, c: 2, sentence: "I have finished all my daily quests already.", tense: "Present Perfect" },
+            { id: 3, r: 0, c: 3, sentence: "He has been grinding ranked matches for six hours.", tense: "Present Perfect Continuous" },
+            { id: 4, r: 1, c: 0, sentence: "We defeated the final boss yesterday afternoon.", tense: "Simple Past" },
+            { id: 5, r: 1, c: 1, sentence: "I was downloading the update when the Wi-Fi died.", tense: "Past Continuous" },
+            { id: 6, r: 1, c: 2, sentence: "Before the teacher arrived, we had hidden the snacks.", tense: "Past Perfect" },
+            { id: 7, r: 1, c: 3, sentence: "They had been waiting in the lobby for an hour before it crashed.", tense: "Past Perfect Continuous" },
+            { id: 8, r: 2, c: 0, sentence: "I will buy the new battle pass tomorrow.", tense: "Simple Future" },
+            { id: 9, r: 2, c: 1, sentence: "At 9 PM tonight, I will be sleeping peacefully.", tense: "Future Continuous" },
+            { id: 10, r: 2, c: 2, sentence: "By next month, she will have reached Mythic Glory.", tense: "Future Perfect" },
+            { id: 11, r: 2, c: 3, sentence: "By midnight, we will have been playing for 10 straight hours.", tense: "Future Perfect Continuous" },
+            { id: 12, r: 3, c: 0, sentence: "I promised I would help you with the English project.", tense: "Simple Past Future" },
+            { id: 13, r: 3, c: 1, sentence: "He said he would be traveling to Tokyo this week.", tense: "Past Future Continuous" },
+            { id: 14, r: 3, c: 2, sentence: "We would have won the tournament if our captain hadn't lagged.", tense: "Past Future Perfect" },
+            { id: 15, r: 3, c: 3, sentence: "She would have been studying for 3 hours if the power hadn't gone out.", tense: "Past Future Perfect Continuous" }
+        ];
+
+        // PHASE 2: Chronos Auction Sentences (Mix of Valid & Traps)
+        const PHASE2_ITEMS = [
+            {
+                sentence: "By the time you wake up tomorrow, I will have finished the entire season.",
+                isValid: true,
+                explanation: "100% VALID! Future Perfect (will have + V3) dipakai dengan tepat untuk aksi yang sudah tuntas sebelum titik waktu masa depan."
+            },
+            {
+                sentence: "I have played Mobile Legends with my squad yesterday night.",
+                isValid: false,
+                explanation: "TRAP! Ada penanda waktu mati ('yesterday night'), jadi tidak boleh pakai Present Perfect (have played). Harusnya Simple Past: 'I played'."
+            },
+            {
+                sentence: "When my mom entered my room, I had already turned off my PC.",
+                isValid: true,
+                explanation: "100% VALID! Past Perfect (had + V3) menunjukkan mematikan PC terjadi lebih dulu sebelum mama masuk kamar (V2)."
+            },
+            {
+                sentence: "She has been knowing the secret password since last week.",
+                isValid: false,
+                explanation: "TRAP! Kata kerja 'know' adalah Stative Verb (kata kerja keadaan) yang tidak boleh diberi -ing. Harusnya: 'She has known'."
+            },
+            {
+                sentence: "If I had known about the surprise quiz, I would have studied last night.",
+                isValid: true,
+                explanation: "100% VALID! Conditional Type 3 yang sempurna: If + Past Perfect (had known), Past Future Perfect (would have studied)."
+            },
+            {
+                sentence: "At 8 PM tonight, we will be watch the grand finals together.",
+                isValid: false,
+                explanation: "TRAP! Setelah 'will be' untuk Future Continuous wajib memakai V-ing ('will be watching'), bukan V1 polos!"
+            },
+            {
+                sentence: "They had been arguing for thirty minutes before the coach finally arrived.",
+                isValid: true,
+                explanation: "100% VALID! Past Perfect Continuous (had been + V-ing) tepat untuk durasi kejadian yang berlangsung sebelum kejadian lampau lainnya."
+            },
+            {
+                sentence: "By next Friday, I will have been work at this café for two years.",
+                isValid: false,
+                explanation: "TRAP! Future Perfect Continuous butuh V-ing ('will have been working'), bukan V1 ('work')."
+            }
+        ];
+
+        // PHASE 4: Bomb Defusal Prompts (4 Scrambled Blocks per Bomb)
+        const PHASE4_BOMBS = [
+            {
+                indo: "Aku sudah akan menunggumu selama 2 jam.",
+                tense: "Future Perfect Continuous",
+                correctOrder: ["I will", "have been", "waiting", "for 2 hours"],
+                wires: ["for 2 hours", "I will", "waiting", "have been"]
+            },
+            {
+                indo: "Dia (pr) sudah menyelesaikan misinya sebelum alarm berbunyi.",
+                tense: "Past Perfect",
+                correctOrder: ["She had", "finished", "her mission", "before the alarm rang"],
+                wires: ["before the alarm rang", "finished", "She had", "her mission"]
+            },
+            {
+                indo: "Kami pasti sudah menang seandainya server tidak lag.",
+                tense: "Past Future Perfect",
+                correctOrder: ["We would", "have won", "if the server", "hadn't lagged"],
+                wires: ["hadn't lagged", "We would", "if the server", "have won"]
+            },
+            {
+                indo: "Mereka akan sedang bertarung jam 9 malam nanti.",
+                tense: "Future Continuous",
+                correctOrder: ["They will", "be fighting", "at 9 PM", "tonight"],
+                wires: ["at 9 PM", "They will", "tonight", "be fighting"]
+            }
+        ];
+
+        // =========================================================================
+        // 2. SOUND ENGINE (TONE.JS) & CUSTOM UI TOAST / MODAL
+        // =========================================================================
+        let soundEnabled = true;
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.01, decay: 0.1, sustain: 0.05, release: 0.2 }
+                }).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSfx(type) {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                initAudio();
+                if (!synth) return;
+
+                if (type === 'click') synth.triggerAttackRelease("C5", "32n");
+                else if (type === 'join') synth.triggerAttackRelease(["C5", "E5", "G5"], "16n");
+                else if (type === 'buzzer') synth.triggerAttackRelease(["A4", "A5"], "8n");
+                else if (type === 'coin') {
+                    synth.triggerAttackRelease("B5", "32n");
+                    setTimeout(() => synth.triggerAttackRelease("E6", "16n"), 70);
+                }
+                else if (type === 'error') synth.triggerAttackRelease(["C3", "F#3"], "8n");
+                else if (type === 'tick') synth.triggerAttackRelease("G5", "64n");
+                else if (type === 'boom') synth.triggerAttackRelease(["C2", "C#2", "G2"], "2n");
+                else if (type === 'victory') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n");
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const iconClass = soundEnabled ? 'fa-solid fa-volume-high text-xs' : 'fa-solid fa-volume-xmark text-xs';
+            const hostIcon = document.getElementById('host-sound-icon');
+            if (hostIcon) hostIcon.className = iconClass;
+            if (soundEnabled) playSfx('click');
+        }
+
+        function showToast(title, message, color = 'cyan') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                cyan: 'border-cyan-500 bg-slate-900/95 text-cyan-400',
+                emerald: 'border-emerald-500 bg-slate-900/95 text-emerald-400',
+                amber: 'border-amber-500 bg-slate-900/95 text-amber-400',
+                rose: 'border-rose-500 bg-slate-900/95 text-rose-400',
+                purple: 'border-purple-500 bg-slate-900/95 text-purple-400'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto rounded-2xl border-l-4 ${colors[color] || colors.cyan} p-3.5 shadow-2xl backdrop-blur-md animate-snap-in`;
+            toast.innerHTML = `
+                <div class="font-display font-bold text-xs uppercase tracking-wider">${title}</div>
+                <div class="font-sans text-xs text-slate-200 mt-0.5">${message}</div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function showConfirmModal(title, body, onConfirm) {
+            const modal = document.getElementById('custom-modal');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').textContent = body;
+            modal.classList.remove('hidden');
+
+            const cancelBtn = document.getElementById('modal-cancel-btn');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+
+            const cleanup = () => modal.classList.add('hidden');
+            cancelBtn.onclick = () => { playSfx('click'); cleanup(); };
+            confirmBtn.onclick = () => { playSfx('click'); cleanup(); onConfirm(); };
+        }
+
+        // =========================================================================
+        // 3. HOST STATE & P2P WEBRTC SERVER LOGIC
+        // =========================================================================
+        let hostPeer = null;
+        let hostConnections = {}; // playerId -> DataConnection
+        let gameState = {
+            roomCode: '',
+            stage: 'lobby',
+            players: {}, // playerId -> { id, name, avatar, xp, online, powerUps: [], role, alibi }
+            // Phase 1
+            p1CardIdx: 0,
+            p1Solved: {}, // "r-c" -> { sentence, solvedBy }
+            p1BuzzerWinner: null, // playerId
+            p1BuzzerLocked: false,
+            // Phase 2
+            p2ItemIdx: 0,
+            p2BettingOpen: false,
+            p2Revealed: false,
+            p2Bets: {}, // playerId -> { amount, choice: 'valid' | 'trap' }
+            // Side Quest
+            sqOpen: false,
+            sqSubmissions: {}, // playerId -> { text, unlocked, rewarded }
+            // Phase 3
+            p3RolesAssigned: false,
+            p3VotingOpen: false,
+            p3CulpritRevealed: false,
+            p3CulpritId: null,
+            p3Votes: {}, // voterId -> targetId
+            // Phase 4
+            p4BombIdx: 0,
+            p4DefuserId: null,
+            p4Strikes: 0,
+            p4CutWires: [],
+            p4TimerSeconds: 180,
+            p4TimerRunning: false
+        };
+        let p4Interval = null;
+
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+            return code;
+        }
+
+        function saveHostState() {
+            try {
+                localStorage.setItem('heist_host_state', JSON.stringify(gameState));
+            } catch (e) {}
+        }
+
+        function startAsHost(savedState = null) {
+            playSfx('join');
+            document.getElementById('view-landing').classList.add('hidden');
+            document.getElementById('view-host').classList.remove('hidden');
+
+            if (savedState) {
+                gameState = savedState;
+                // Mark everyone offline until they auto-reconnect
+                Object.values(gameState.players).forEach(p => { if (!p.isBot) p.online = false; });
+            } else {
+                gameState.roomCode = generateRoomCode();
+            }
+
+            const roomCode = gameState.roomCode;
+            document.getElementById('host-room-badge').textContent = roomCode;
+            document.getElementById('lobby-big-code').textContent = roomCode;
+
+            // Generate Join URL & QR Code
+            const joinUrl = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            new QRCode(qrContainer, {
+                text: joinUrl,
+                width: 190,
+                height: 190,
+                colorDark: "#050811",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+
+            // Initialize PeerJS Host
+            const peerId = `TIMEHEIST-${roomCode}`;
+            hostPeer = new Peer(peerId, { debug: 1 });
+
+            hostPeer.on('open', (id) => {
+                document.getElementById('host-peer-status').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                showToast('P2P ROOM ONLINE', `Room ${roomCode} siap menerima koneksi HP siswa!`, 'emerald');
+            });
+
+            hostPeer.on('connection', (conn) => {
+                conn.on('data', (data) => handleHostIncomingMessage(conn, data));
+                conn.on('close', () => {
+                    // Find player associated with this conn
+                    for (const [pid, c] of Object.entries(hostConnections)) {
+                        if (c === conn && gameState.players[pid]) {
+                            gameState.players[pid].online = false;
+                            renderHostAll();
+                            showToast('AGENT OFFLINE', `${gameState.players[pid].name} terputus (Skor tetap aman).`, 'amber');
+                        }
+                    }
+                });
+            });
+
+            hostPeer.on('error', (err) => {
+                showToast('NETWORK NOTICE', `Koneksi P2P: ${err.type}. Pastikan internet aktif.`, 'rose');
+            });
+
+            hostSwitchStage(gameState.stage || 'lobby');
+            renderHostAll();
+        }
+
+        function resumeHostSession() {
+            const raw = localStorage.getItem('heist_host_state');
+            if (raw) {
+                startAsHost(JSON.parse(raw));
+            }
+        }
+
+        function clearSavedHostSession() {
+            localStorage.removeItem('heist_host_state');
+            document.getElementById('resume-host-banner').classList.add('hidden');
+            showToast('CLEARED', 'Data sesi lama telah dihapus.', 'cyan');
+        }
+
+        function copyRoomLink() {
+            const joinUrl = `${window.location.origin}${window.location.pathname}?room=${gameState.roomCode}`;
+            const tempInput = document.createElement('input');
+            tempInput.value = joinUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            playSfx('click');
+            showToast('LINK COPIED', 'Link join room siap dibagikan ke grup WA kelas!', 'cyan');
+        }
+
+        // Handle incoming P2P packets from Student Phones
+        function handleHostIncomingMessage(conn, msg) {
+            if (msg.type === 'JOIN_OR_RECONNECT') {
+                const { playerId, name, avatar } = msg;
+                hostConnections[playerId] = conn;
+
+                if (gameState.players[playerId]) {
+                    // Reconnect existing player!
+                    gameState.players[playerId].online = true;
+                    gameState.players[playerId].name = name || gameState.players[playerId].name;
+                    gameState.players[playerId].avatar = avatar || gameState.players[playerId].avatar;
+                    playSfx('join');
+                    showToast('AGENT RECONNECTED', `${gameState.players[playerId].name} kembali dengan ${gameState.players[playerId].xp} XP!`, 'emerald');
+                } else {
+                    // New agent joined!
+                    gameState.players[playerId] = {
+                        id: playerId,
+                        name: name,
+                        avatar: avatar || 'ninja',
+                        xp: 100, // Starting base XP
+                        online: true,
+                        powerUps: [],
+                        role: 'agent',
+                        alibi: null
+                    };
+                    playSfx('join');
+                    showToast('NEW AGENT JOINED', `${name} bergabung ke dalam misi!`, 'cyan');
+                }
+
+                saveHostState();
+                renderHostAll();
+                syncStateToClient(playerId);
+            }
+            else if (msg.type === 'P1_BUZZ') {
+                if (gameState.stage === 'phase1' && !gameState.p1BuzzerLocked && !gameState.p1BuzzerWinner) {
+                    gameState.p1BuzzerWinner = msg.playerId;
+                    gameState.p1BuzzerLocked = true;
+                    playSfx('buzzer');
+                    const p = gameState.players[msg.playerId];
+                    showToast('BUZZER LOCKED!', `${p ? p.name : 'Agen'} tercepat menekan tombol!`, 'amber');
+                    renderHostPhase1();
+                    broadcastStateToAllClients();
+                }
+            }
+            else if (msg.type === 'P2_SUBMIT_BET') {
+                if (gameState.stage === 'phase2' && gameState.p2BettingOpen) {
+                    gameState.p2Bets[msg.playerId] = {
+                        amount: Number(msg.amount),
+                        choice: msg.choice
+                    };
+                    playSfx('click');
+                    saveHostState();
+                    renderHostPhase2();
+                    syncStateToClient(msg.playerId);
+                }
+            }
+            else if (msg.type === 'SQ_SUBMIT') {
+                gameState.sqSubmissions[msg.playerId] = {
+                    text: msg.text,
+                    unlocked: false,
+                    rewarded: false
+                };
+                playSfx('join');
+                const p = gameState.players[msg.playerId];
+                showToast('VAULT TRANSMISSION', `${p ? p.name : 'Agen'} mengirim kalimat Side Quest ke brankas!`, 'purple');
+                saveHostState();
+                renderHostSideQuest();
+                syncStateToClient(msg.playerId);
+            }
+            else if (msg.type === 'P3_VOTE') {
+                if (gameState.stage === 'phase3' && gameState.p3VotingOpen) {
+                    gameState.p3Votes[msg.playerId] = msg.targetId;
+                    playSfx('click');
+                    saveHostState();
+                    renderHostPhase3();
+                    syncStateToClient(msg.playerId);
+                }
+            }
+            else if (msg.type === 'P4_CUT_WIRE') {
+                if (gameState.stage === 'phase4' && gameState.p4DefuserId === msg.playerId && gameState.p4TimerRunning) {
+                    handleBombWireCut(msg.wireText);
+                }
+            }
+            else if (msg.type === 'USE_POWERUP') {
+                handleUsePowerUp(msg.playerId, msg.powerUpIdx);
+            }
+        }
+
+        function syncStateToClient(playerId) {
+            const conn = hostConnections[playerId];
+            if (!conn || !conn.open) return;
+
+            const player = gameState.players[playerId];
+            const allPlayersSummary = Object.values(gameState.players).map(p => ({
+                id: p.id, name: p.name, avatar: p.avatar, xp: p.xp
+            }));
+
+            conn.send({
+                type: 'STATE_SYNC',
+                stage: gameState.stage,
+                player: player,
+                allPlayers: allPlayersSummary,
+                p1: {
+                    cardIdx: gameState.p1CardIdx,
+                    buzzerWinner: gameState.p1BuzzerWinner,
+                    buzzerLocked: gameState.p1BuzzerLocked
+                },
+                p2: {
+                    itemIdx: gameState.p2ItemIdx,
+                    sentence: PHASE2_ITEMS[gameState.p2ItemIdx]?.sentence || '',
+                    bettingOpen: gameState.p2BettingOpen,
+                    revealed: gameState.p2Revealed,
+                    myBet: gameState.p2Bets[playerId] || null
+                },
+                sq: {
+                    open: gameState.sqOpen,
+                    submitted: !!gameState.sqSubmissions[playerId]
+                },
+                p3: {
+                    rolesAssigned: gameState.p3RolesAssigned,
+                    votingOpen: gameState.p3VotingOpen,
+                    culpritRevealed: gameState.p3CulpritRevealed,
+                    myVote: gameState.p3Votes[playerId] || null
+                },
+                p4: {
+                    defuserId: gameState.p4DefuserId,
+                    timerRunning: gameState.p4TimerRunning,
+                    wires: PHASE4_BOMBS[gameState.p4BombIdx]?.wires || [],
+                    cutWires: gameState.p4CutWires,
+                    strikes: gameState.p4Strikes
+                }
+            });
+        }
+
+        function broadcastStateToAllClients() {
+            Object.keys(hostConnections).forEach(pid => syncStateToClient(pid));
+        }
+
+        // Add Local Bot Fallback (in case a student has no phone/battery)
+        function hostAddDemoBot() {
+            const botNames = ['Raka (Bot)', 'Dinda (Bot)', 'Kevin (Bot)', 'Salsa (Bot)', 'Bimo (Bot)'];
+            const count = Object.keys(gameState.players).length;
+            if (count >= 6) {
+                showToast('MAX AGENTS', 'Sudah ada 6 agen di dalam arena!', 'amber');
+                return;
+            }
+            const botId = `BOT-${Date.now()}`;
+            const avatarObj = AVATARS[count % AVATARS.length];
+            gameState.players[botId] = {
+                id: botId,
+                name: botNames[count % botNames.length],
+                avatar: avatarObj.id,
+                xp: 100,
+                online: true,
+                isBot: true,
+                powerUps: [],
+                role: 'agent',
+                alibi: null
+            };
+            playSfx('join');
+            saveHostState();
+            renderHostAll();
+            showToast('BOT DEPLOYED', `${gameState.players[botId].name} ditambahkan ke papan skor.`, 'cyan');
+        }
+
+        // =========================================================================
+        // 4. HOST STAGE SWITCHING & PERSISTENT LEADERBOARD RENDERING
+        // =========================================================================
+        function hostSwitchStage(stageName) {
+            playSfx('click');
+            gameState.stage = stageName;
+            saveHostState();
+
+            // Update Tabs UI
+            document.querySelectorAll('.host-tab').forEach(tab => {
+                tab.className = 'host-tab px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold border transition bg-slate-900 text-slate-400 border-slate-800 hover:text-white';
+            });
+            const activeTab = document.getElementById(`stage-tab-${stageName}`);
+            if (activeTab) {
+                activeTab.className = 'host-tab px-2.5 py-1.5 rounded-lg font-mono text-xs font-extrabold border transition bg-cyan-500 text-slate-950 border-cyan-300 shadow-lg shadow-cyan-500/20';
+            }
+
+            // Show Active Panel
+            document.querySelectorAll('.host-stage-panel').forEach(p => p.classList.add('hidden'));
+            const panel = document.getElementById(`host-stage-${stageName}`);
+            if (panel) panel.classList.remove('hidden');
+
+            renderHostAll();
+            broadcastStateToAllClients();
+        }
+
+        function adjustPlayerXP(playerId, delta) {
+            const p = gameState.players[playerId];
+            if (!p) return;
+            p.xp = Math.max(0, p.xp + delta);
+            playSfx(delta >= 0 ? 'coin' : 'error');
+            saveHostState();
+            renderHostLeaderboard();
+            syncStateToClient(playerId);
+        }
+
+        function confirmResetAllXP() {
+            showConfirmModal(
+                'RESET ALL AGENT XP?',
+                'Semua skor XP pemain akan dikembalikan ke 100 XP awal. Lanjutkan?',
+                () => {
+                    Object.values(gameState.players).forEach(p => p.xp = 100);
+                    saveHostState();
+                    renderHostLeaderboard();
+                    broadcastStateToAllClients();
+                    showToast('XP RESET', 'Semua agen kembali ke 100 XP.', 'amber');
+                }
+            );
+        }
+
+        function handleUsePowerUp(playerId, puIdx) {
+            const attacker = gameState.players[playerId];
+            if (!attacker || !attacker.powerUps[puIdx]) return;
+
+            const pu = attacker.powerUps[puIdx];
+            attacker.powerUps.splice(puIdx, 1); // Consume card
+
+            const allPlayers = Object.values(gameState.players).filter(p => p.id !== playerId);
+            allPlayers.sort((a, b) => b.xp - a.xp);
+            const leader = allPlayers[0];
+
+            if (pu.id === 'steal' && leader) {
+                const stolen = Math.min(200, leader.xp);
+                leader.xp -= stolen;
+                attacker.xp += stolen;
+                playSfx('boom');
+                showToast('POWER-UP: STEAL XP!', `${attacker.name} mencuri ${stolen} XP dari ${leader.name}!`, 'rose');
+                triggerCardShake(leader.id);
+            } else if (pu.id === 'double') {
+                attacker.xp += 150;
+                playSfx('victory');
+                showToast('POWER-UP: XP BOOST!', `${attacker.name} mengaktifkan Booster (+150 XP)!`, 'emerald');
+            } else if (pu.id === 'freeze' && leader) {
+                playSfx('boom');
+                showToast('POWER-UP: GLITCH SABOTAGE!', `${attacker.name} menyerang layar ${leader.name} dengan efek Glitch!`, 'purple');
+                triggerCardShake(leader.id);
+            }
+
+            saveHostState();
+            renderHostLeaderboard();
+            broadcastStateToAllClients();
+        }
+
+        function triggerCardShake(targetPlayerId) {
+            const cardEl = document.getElementById(`host-player-card-${targetPlayerId}`);
+            if (cardEl) {
+                cardEl.classList.add('animate-shake', 'border-rose-500');
+                setTimeout(() => cardEl.classList.remove('animate-shake', 'border-rose-500'), 1200);
+            }
+        }
+
+        function renderHostLeaderboard() {
+            const ribbon = document.getElementById('host-leaderboard-ribbon');
+            const players = Object.values(gameState.players).sort((a, b) => b.xp - a.xp);
+
+            const lobbyCount = document.getElementById('lobby-player-count');
+            if (lobbyCount) lobbyCount.textContent = players.length;
+
+            if (players.length === 0) {
+                ribbon.innerHTML = `
+                    <div class="col-span-full text-center py-2 font-mono text-xs text-slate-500">
+                        Belum ada Agen bergabung. Scan QR Code di Lobby atau klik <strong>+BOT</strong> di pojok kanan atas.
+                    </div>
+                `;
+                return;
+            }
+
+            ribbon.innerHTML = players.map((p, idx) => {
+                const av = AVATARS.find(a => a.id === p.avatar) || AVATARS[0];
+                const isFirst = idx === 0 && p.xp > 100;
+                return `
+                    <div id="host-player-card-${p.id}" class="rounded-xl bg-slate-950 border ${isFirst ? 'border-amber-400/80 shadow-md shadow-amber-500/10' : 'border-slate-800'} p-2.5 flex flex-col justify-between gap-2 transition-all">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-xl shrink-0">${av.icon}</span>
+                                <div class="truncate">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-display font-bold text-xs text-white truncate">${p.name}</span>
+                                        <span class="w-2 h-2 rounded-full shrink-0 ${p.online ? 'bg-emerald-400' : 'bg-slate-600'}"></span>
+                                    </div>
+                                    <div class="font-mono font-black text-sm text-amber-400">${p.xp} XP</div>
+                                </div>
+                            </div>
+                            ${isFirst ? '<i class="fa-solid fa-crown text-amber-400 text-xs"></i>' : ''}
+                        </div>
+
+                        <!-- Quick Host Manual XP Buttons & PowerUp Badges -->
+                        <div class="flex items-center justify-between gap-1 pt-1 border-t border-slate-800/80">
+                            <div class="flex gap-1">
+                                <button onclick="adjustPlayerXP('${p.id}', 50)" class="px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-300 font-mono text-[10px] font-bold">+50</button>
+                                <button onclick="adjustPlayerXP('${p.id}', 100)" class="px-1.5 py-0.5 rounded bg-cyan-500/20 hover:bg-cyan-500/40 text-cyan-300 font-mono text-[10px] font-bold">+100</button>
+                                <button onclick="adjustPlayerXP('${p.id}', -50)" class="px-1.5 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 font-mono text-[10px] font-bold">-50</button>
+                            </div>
+                            <div class="flex gap-1">
+                                ${(p.powerUps || []).map(pu => `<span title="${pu.name}" class="px-1.5 py-0.5 rounded bg-purple-500/30 text-purple-300 font-mono text-[9px]"><i class="fa-solid ${pu.icon}"></i></span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderHostAll() {
+            renderHostLeaderboard();
+            if (gameState.stage === 'phase1') renderHostPhase1();
+            if (gameState.stage === 'phase2') renderHostPhase2();
+            if (gameState.stage === 'sidequest') renderHostSideQuest();
+            if (gameState.stage === 'phase3') renderHostPhase3();
+            if (gameState.stage === 'phase4') renderHostPhase4();
+            if (gameState.stage === 'podium') renderPodiumBadges();
+        }
+
+        // =========================================================================
+        // 5. PHASE 1 LOGIC: CRACKING THE TIME CODE (SPEED PUZZLE)
+        // =========================================================================
+        function renderHostPhase1() {
+            const card = PHASE1_CARDS[gameState.p1CardIdx];
+            document.getElementById('p1-deck-counter').textContent = `${gameState.p1CardIdx + 1} / 16`;
+            document.getElementById('p1-card-sentence').textContent = `"${card.sentence}"`;
+
+            const buzzerText = document.getElementById('p1-buzzer-winner-text');
+            if (gameState.p1BuzzerWinner && gameState.players[gameState.p1BuzzerWinner]) {
+                buzzerText.textContent = `⚡ ${gameState.players[gameState.p1BuzzerWinner].name.toUpperCase()} MENJAWAB!`;
+                buzzerText.className = 'font-display font-black text-sm text-emerald-400 animate-pulse';
+            } else {
+                buzzerText.textContent = 'MENUNGGU PEMAIN MENEKAN BUZZER...';
+                buzzerText.className = 'font-display font-bold text-sm text-amber-400';
+            }
+
+            const rowNames = ['PRESENT', 'PAST', 'FUTURE', 'PAST FUTURE'];
+            const rowColors = ['text-cyan-400', 'text-emerald-400', 'text-amber-400', 'text-purple-400'];
+            const tbody = document.getElementById('p1-matrix-grid');
+            tbody.innerHTML = '';
+
+            for (let r = 0; r < 4; r++) {
+                const tr = document.createElement('tr');
+                const th = document.createElement('td');
+                th.className = `p-2 font-display font-bold text-xs ${rowColors[r]}`;
+                th.textContent = rowNames[r];
+                tr.appendChild(th);
+
+                for (let c = 0; c < 4; c++) {
+                    const key = `${r}-${c}`;
+                    const solved = gameState.p1Solved[key];
+                    const td = document.createElement('td');
+
+                    if (solved) {
+                        td.className = 'p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-500/60 text-left align-top animate-snap-in';
+                        td.innerHTML = `
+                            <div class="font-mono text-[10px] font-bold text-emerald-400">${solved.tense}</div>
+                            <div class="text-[11px] text-white leading-tight mt-0.5 line-clamp-2">"${solved.sentence}"</div>
+                            <div class="font-mono text-[9px] text-amber-300 mt-1">✓ ${solved.solvedBy}</div>
+                        `;
+                    } else {
+                        td.className = 'p-3 rounded-xl bg-slate-950/90 hover:bg-cyan-950/40 border border-dashed border-slate-700 hover:border-cyan-400 text-center cursor-pointer transition';
+                        td.onclick = () => attemptPlacePhase1Card(r, c);
+                        td.innerHTML = `<span class="font-mono text-[10px] text-slate-500">[ DROP HERE ]</span>`;
+                    }
+                    tr.appendChild(td);
+                }
+                tbody.appendChild(tr);
+            }
+        }
+
+        function attemptPlacePhase1Card(r, c) {
+            const card = PHASE1_CARDS[gameState.p1CardIdx];
+            const winnerId = gameState.p1BuzzerWinner;
+            const solverName = winnerId && gameState.players[winnerId] ? gameState.players[winnerId].name : 'Class Team';
+
+            if (card.r === r && card.c === c) {
+                // Correct cell!
+                gameState.p1Solved[`${r}-${c}`] = {
+                    sentence: card.sentence,
+                    tense: card.tense,
+                    solvedBy: solverName
+                };
+                if (winnerId && gameState.players[winnerId]) {
+                    gameState.players[winnerId].xp += 50;
+                }
+                playSfx('coin');
+                showToast('TEPAT SEKALI! (+50 XP)', `${solverName} menempatkan ${card.tense} dengan benar!`, 'emerald');
+                resetPhase1Buzzer();
+                nextPhase1Card();
+                saveHostState();
+                renderHostAll();
+                broadcastStateToAllClients();
+            } else {
+                // Wrong cell!
+                if (winnerId && gameState.players[winnerId]) {
+                    gameState.players[winnerId].xp = Math.max(0, gameState.players[winnerId].xp - 25);
+                }
+                playSfx('error');
+                showToast('SALAH KOTAK! (-25 XP)', `Kalimat ini bukan di posisi tersebut. Coba lagi!`, 'rose');
+                resetPhase1Buzzer();
+                saveHostState();
+                renderHostAll();
+                broadcastStateToAllClients();
+            }
+        }
+
+        function resetPhase1Buzzer() {
+            gameState.p1BuzzerWinner = null;
+            gameState.p1BuzzerLocked = false;
+            renderHostPhase1();
+            broadcastStateToAllClients();
+        }
+
+        function nextPhase1Card() {
+            gameState.p1CardIdx = (gameState.p1CardIdx + 1) % PHASE1_CARDS.length;
+            resetPhase1Buzzer();
+        }
+
+        function prevPhase1Card() {
+            gameState.p1CardIdx = (gameState.p1CardIdx - 1 + PHASE1_CARDS.length) % PHASE1_CARDS.length;
+            resetPhase1Buzzer();
+        }
+
+        // =========================================================================
+        // 6. PHASE 2 LOGIC: CHRONOS AUCTION (SECRET WAGERS)
+        // =========================================================================
+        function renderHostPhase2() {
+            const item = PHASE2_ITEMS[gameState.p2ItemIdx];
+            document.getElementById('p2-question-counter').textContent = `ITEM ${gameState.p2ItemIdx + 1} / ${PHASE2_ITEMS.length}`;
+            document.getElementById('p2-sentence-display').textContent = `"${item.sentence}"`;
+
+            const verdictBox = document.getElementById('p2-verdict-box');
+            if (gameState.p2Revealed) {
+                verdictBox.classList.remove('hidden');
+                if (item.isValid) {
+                    verdictBox.className = 'rounded-2xl p-5 border-2 border-emerald-500 bg-emerald-950/40 animate-snap-in space-y-2';
+                    document.getElementById('p2-verdict-badge').className = 'font-display font-black text-xl text-emerald-400';
+                    document.getElementById('p2-verdict-badge').textContent = '✓ VERDICT: 100% VALID SENTENCE';
+                } else {
+                    verdictBox.className = 'rounded-2xl p-5 border-2 border-rose-500 bg-rose-950/40 animate-snap-in space-y-2';
+                    document.getElementById('p2-verdict-badge').className = 'font-display font-black text-xl text-rose-400';
+                    document.getElementById('p2-verdict-badge').textContent = '✕ VERDICT: GRAMMAR TRAP!';
+                }
+                document.getElementById('p2-verdict-explanation').textContent = item.explanation;
+            } else {
+                verdictBox.classList.add('hidden');
+            }
+
+            // Render live bets list
+            const players = Object.values(gameState.players);
+            const betsList = document.getElementById('p2-wagers-list');
+            const lockedCount = Object.keys(gameState.p2Bets).length;
+            document.getElementById('p2-bets-count').textContent = `${lockedCount} / ${players.length} Terkunci`;
+
+            betsList.innerHTML = players.map(p => {
+                const bet = gameState.p2Bets[p.id];
+                let statusHtml = `<span class="font-mono text-xs text-slate-500">Menunggu taruhan...</span>`;
+                if (bet) {
+                    if (gameState.p2Revealed) {
+                        const won = (bet.choice === 'valid' && item.isValid) || (bet.choice === 'trap' && !item.isValid);
+                        statusHtml = `
+                            <span class="font-mono text-xs font-bold ${won ? 'text-emerald-400' : 'text-rose-400'}">
+                                ${bet.choice.toUpperCase()} (${bet.amount} XP) $\rightarrow$ ${won ? `+${bet.amount}` : `-${bet.amount}`} XP
+                            </span>
+                        `;
+                    } else {
+                        statusHtml = `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-xs font-bold"><i class="fa-solid fa-lock mr-1"></i>LOCKED (${bet.amount} XP)</span>`;
+                    }
+                }
+                return `
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                        <span class="font-bold text-sm text-white">${p.name}</span>
+                        ${statusHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openPhase2Betting() {
+            gameState.p2BettingOpen = true;
+            gameState.p2Revealed = false;
+            gameState.p2Bets = {};
+            // Guarantee minimum 100 XP bank if a student ran out
+            Object.values(gameState.players).forEach(p => { if (p.xp < 100) p.xp = 100; });
+            playSfx('join');
+            showToast('AUCTION OPEN', 'Siswa dapat memasang taruhan XP di HP sekarang!', 'cyan');
+            saveHostState();
+            renderHostAll();
+            broadcastStateToAllClients();
+        }
+
+        function revealPhase2Verdict() {
+            if (gameState.p2Revealed) return;
+            gameState.p2BettingOpen = false;
+            gameState.p2Revealed = true;
+            const item = PHASE2_ITEMS[gameState.p2ItemIdx];
+
+            // Calculate XP payouts
+            Object.entries(gameState.p2Bets).forEach(([pid, bet]) => {
+                const p = gameState.players[pid];
+                if (!p) return;
+                const won = (bet.choice === 'valid' && item.isValid) || (bet.choice === 'trap' && !item.isValid);
+                if (won) {
+                    p.xp += bet.amount;
+                } else {
+                    p.xp = Math.max(0, p.xp - bet.amount);
+                }
+            });
+
+            playSfx('victory');
+            saveHostState();
+            renderHostAll();
+            broadcastStateToAllClients();
+        }
+
+        function nextPhase2Item() {
+            gameState.p2ItemIdx = (gameState.p2ItemIdx + 1) % PHASE2_ITEMS.length;
+            gameState.p2BettingOpen = false;
+            gameState.p2Revealed = false;
+            gameState.p2Bets = {};
+            playSfx('click');
+            saveHostState();
+            renderHostAll();
+            broadcastStateToAllClients();
+        }
+
+        // =========================================================================
+        // 7. SIDE QUEST LOGIC: SEALED VAULT SUBMISSIONS & POWER-UP REWARDS
+        // =========================================================================
+        function broadcastSideQuestOpen() {
+            gameState.sqOpen = true;
+            playSfx('join');
+            showToast('SIDE QUEST LIVE', 'Form misi break telah dikirim ke layar HP siswa!', 'purple');
+            saveHostState();
+            renderHostSideQuest();
+            broadcastStateToAllClients();
+        }
+
+        function renderHostSideQuest() {
+            const grid = document.getElementById('sq-submissions-grid');
+            const players = Object.values(gameState.players);
+
+            if (players.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center text-slate-500 font-mono text-xs py-8">Belum ada agen yang terdaftar.</div>`;
+                return;
+            }
+
+            grid.innerHTML = players.map(p => {
+                const sub = gameState.sqSubmissions[p.id];
+                const av = AVATARS.find(a => a.id === p.avatar) || AVATARS[0];
+
+                if (!sub) {
+                    return `
+                        <div class="rounded-2xl bg-slate-900/60 border border-dashed border-slate-800 p-5 flex flex-col justify-between min-h-[180px]">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-2xl">${av.icon}</span>
+                                <span class="font-display font-bold text-sm text-slate-400">${p.name}</span>
+                            </div>
+                            <div class="text-center font-mono text-xs text-slate-600 my-auto">
+                                <i class="fa-solid fa-hourglass-start mr-1"></i> Menunggu kiriman dari HP...
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="rounded-2xl bg-slate-900 border-2 ${sub.unlocked ? 'border-amber-400/70' : 'border-purple-500/60'} p-5 flex flex-col justify-between min-h-[190px] space-y-4 animate-snap-in">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-2xl">${av.icon}</span>
+                                <span class="font-display font-bold text-sm text-white">${p.name}</span>
+                            </div>
+                            <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-mono text-[10px] font-bold">
+                                ${sub.unlocked ? 'UNLOCKED' : 'SEALED VAULT'}
+                            </span>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 my-auto">
+                            ${sub.unlocked
+                                ? `<p class="text-sm sm:text-base font-bold text-white italic">"${sub.text}"</p>`
+                                : `<div class="text-center py-2 space-y-1">
+                                     <i class="fa-solid fa-lock text-purple-400 text-lg"></i>
+                                     <div class="font-mono text-[11px] text-slate-400">TRANSMISI TERKUNCI DI BRANKAS</div>
+                                   </div>`
+                            }
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2">
+                            ${!sub.unlocked
+                                ? `<button onclick="unlockSingleVault('${p.id}')" class="w-full py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-mono text-xs font-bold">
+                                     <i class="fa-solid fa-unlock mr-1"></i> BUKA KARTU INI
+                                   </button>`
+                                : `<button onclick="awardSideQuestWinner('${p.id}')" ${sub.rewarded ? 'disabled' : ''} class="w-full py-2 rounded-xl ${sub.rewarded ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/40' : 'bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold'} font-mono text-xs transition">
+                                     ${sub.rewarded ? '✓ REWARDED (+300 XP & CARD)' : '🏆 AWARD WINNER (+300 XP + CARD)'}
+                                   </button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function unlockSingleVault(playerId) {
+            if (gameState.sqSubmissions[playerId]) {
+                gameState.sqSubmissions[playerId].unlocked = true;
+                playSfx('join');
+                saveHostState();
+                renderHostSideQuest();
+            }
+        }
+
+        function unlockAllSideQuestVaults() {
+            Object.values(gameState.sqSubmissions).forEach(s => s.unlocked = true);
+            playSfx('victory');
+            saveHostState();
+            renderHostSideQuest();
+        }
+
+        function awardSideQuestWinner(playerId) {
+            const p = gameState.players[playerId];
+            const sub = gameState.sqSubmissions[playerId];
+            if (!p || !sub || sub.rewarded) return;
+
+            sub.rewarded = true;
+            p.xp += 300;
+            const randomPU = POWER_UPS[Math.floor(Math.random() * POWER_UPS.length)];
+            p.powerUps.push(randomPU);
+
+            playSfx('victory');
+            showToast('SIDE QUEST WINNER!', `${p.name} meraih +300 XP & kartu ${randomPU.name}!`, 'amber');
+            saveHostState();
+            renderHostAll();
+            syncStateToClient(playerId);
+        }
+
+        // =========================================================================
+        // 8. PHASE 3 LOGIC: MULTIVERSE MURDER MYSTERY
+        // =========================================================================
+        function assignMurderMysteryRoles() {
+            const players = Object.values(gameState.players);
+            if (players.length < 2) {
+                showToast('BUTUH MINIMAL 2 AGEN', 'Tambahkan minimal 2 pemain/bot untuk memulai Murder Mystery.', 'amber');
+                return;
+            }
+
+            // Pick 1 random culprit
+            const culpritIdx = Math.floor(Math.random() * players.length);
+            const culpritId = players[culpritIdx].id;
+            gameState.p3CulpritId = culpritId;
+            gameState.p3RolesAssigned = true;
+            gameState.p3VotingOpen = false;
+            gameState.p3CulpritRevealed = false;
+            gameState.p3Votes = {};
+
+            const innocentAlibis = [
+                {
+                    yesterday: "I played Valorant with my squad yesterday evening.",
+                    morning: "I had been studying in the library for 2 hours before the alarm rang.",
+                    now: "I have been helping the Commander scan the vault logs.",
+                    tonight: "I will be reviewing the 16 tenses matrix at 9 PM tonight."
+                },
+                {
+                    yesterday: "I visited the Chronos Lab yesterday afternoon.",
+                    morning: "I had already finished my breakfast when the siren started.",
+                    now: "I am checking the security cameras right now.",
+                    tonight: "By 9 PM tonight, I will have completed my patrol report."
+                }
+            ];
+
+            const thiefAlibi = {
+                yesterday: "I stayed in my dorm yesterday (BOHONG: kamu menyelinap ke ruang kontrol!).",
+                morning: "Klaim ke mereka: 'I had been sleeping since midnight before the alarm rang.' (Padahal kamu yang mematikan laser brankas!).",
+                now: "I am helping investigate the crime scene right now.",
+                tonight: "I will be escaping through the quantum portal at 9 PM tonight!"
+            };
+
+            players.forEach((p, i) => {
+                if (p.id === culpritId) {
+                    p.role = 'thief';
+                    p.alibi = thiefAlibi;
+                } else {
+                    p.role = 'agent';
+                    p.alibi = innocentAlibis[i % innocentAlibis.length];
+                }
+            });
+
+            playSfx('boom');
+            showToast('ROLES TRANSMITTED', 'Peran rahasia & timeline alibi telah dikirim ke masing-masing HP!', 'rose');
+            saveHostState();
+            renderHostPhase3();
+            broadcastStateToAllClients();
+        }
+
+        function openMurderMysteryVoting() {
+            gameState.p3VotingOpen = true;
+            playSfx('join');
+            showToast('VOTING OPEN', 'Siswa dapat memilih siapa Time Thief di HP mereka!', 'cyan');
+            saveHostState();
+            renderHostPhase3();
+            broadcastStateToAllClients();
+        }
+
+        function revealMurderMysteryCulprit() {
+            if (!gameState.p3CulpritId || gameState.p3CulpritRevealed) return;
+            gameState.p3VotingOpen = false;
+            gameState.p3CulpritRevealed = true;
+
+            const culprit = gameState.players[gameState.p3CulpritId];
+            let caughtCount = 0;
+
+            Object.entries(gameState.p3Votes).forEach(([voterId, targetId]) => {
+                if (voterId !== gameState.p3CulpritId && targetId === gameState.p3CulpritId) {
+                    caughtCount++;
+                    if (gameState.players[voterId]) {
+                        gameState.players[voterId].xp += 500;
+                    }
+                }
+            });
+
+            // If nobody caught the thief, thief gets +500 XP!
+            if (caughtCount === 0 && culprit) {
+                culprit.xp += 500;
+                showToast('THE THIEF ESCAPED!', `${culprit.name} berhasil menipu semua agen (+500 XP)!`, 'rose');
+            } else {
+                showToast('CULPRIT CAUGHT!', `${caughtCount} detektif berhasil menangkap ${culprit ? culprit.name : 'pelaku'} (+500 XP)!`, 'emerald');
+            }
+
+            playSfx('victory');
+            saveHostState();
+            renderHostAll();
+            broadcastStateToAllClients();
+        }
+
+        function renderHostPhase3() {
+            const board = document.getElementById('p3-voting-board');
+            const players = Object.values(gameState.players);
+
+            board.innerHTML = players.map(p => {
+                const voteTargetId = gameState.p3Votes[p.id];
+                const targetName = voteTargetId && gameState.players[voteTargetId] ? gameState.players[voteTargetId].name : null;
+                return `
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                        <span class="font-bold text-sm text-white">${p.name}</span>
+                        <span class="font-mono text-xs ${targetName ? 'text-amber-400 font-bold' : 'text-slate-500'}">
+                            ${targetName ? (gameState.p3CulpritRevealed ? `Voted: ${targetName}` : '✓ Vote Locked') : 'Investigating...'}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            const revealBox = document.getElementById('p3-culprit-reveal-box');
+            if (gameState.p3CulpritRevealed && gameState.p3CulpritId) {
+                revealBox.classList.remove('hidden');
+                const c = gameState.players[gameState.p3CulpritId];
+                document.getElementById('p3-culprit-name').textContent = c ? c.name : 'UNKNOWN';
+            } else {
+                revealBox.classList.add('hidden');
+            }
+        }
+
+        // =========================================================================
+        // 9. PHASE 4 LOGIC: BOSS BATTLE — BOMB DEFUSAL
+        // =========================================================================
+        function renderHostPhase4() {
+            const select = document.getElementById('p4-defuser-select');
+            const currentVal = gameState.p4DefuserId || '';
+            select.innerHTML = `<option value="">-- PILIH DEFUSER (HP) --</option>` +
+                Object.values(gameState.players).map(p => `<option value="${p.id}" ${p.id === currentVal ? 'selected' : ''}>${p.name}</option>`).join('');
+
+            select.onchange = (e) => {
+                gameState.p4DefuserId = e.target.value;
+                saveHostState();
+                renderHostPhase4();
+                broadcastStateToAllClients();
+            };
+
+            const bomb = PHASE4_BOMBS[gameState.p4BombIdx];
+            document.getElementById('p4-prompt-counter').textContent = `BOMB #${gameState.p4BombIdx + 1}`;
+            document.getElementById('p4-indo-prompt').textContent = `"${bomb.indo}"`;
+            document.getElementById('p4-target-tense').textContent = bomb.tense.toUpperCase();
+
+            const defuser = gameState.players[gameState.p4DefuserId];
+            document.getElementById('p4-active-defuser-name').textContent = defuser ? defuser.name.toUpperCase() : 'BELUM DIPILIH';
+
+            // Strikes LEDs
+            const strikesEl = document.getElementById('p4-strikes-display');
+            strikesEl.innerHTML = [1, 2, 3].map(n => `
+                <span class="w-6 h-6 rounded flex items-center justify-center font-mono text-xs font-black ${
+                    gameState.p4Strikes >= n ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-900 border border-slate-700 text-slate-600'
+                }">X</span>
+            `).join('');
+
+            // Cut Wires Display
+            const cutContainer = document.getElementById('p4-cut-wires-display');
+            if (gameState.p4CutWires.length === 0) {
+                cutContainer.innerHTML = `<span class="font-mono text-xs text-slate-500">Menunggu Defuser memotong kabel di HP...</span>`;
+            } else {
+                cutContainer.innerHTML = gameState.p4CutWires.map(w => `
+                    <span class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500 text-emerald-300 font-mono text-xs font-bold animate-snap-in">${w}</span>
+                `).join('');
+            }
+        }
+
+        function updateBombTimerUI() {
+            const m = Math.floor(gameState.p4TimerSeconds / 60).toString().padStart(2, '0');
+            const s = (gameState.p4TimerSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('p4-bomb-timer').textContent = `${m}:${s}`;
+        }
+
+        function startBombRound() {
+            if (!gameState.p4DefuserId) {
+                showToast('PILIH DEFUSER DULU', 'Pilih satu pemain sebagai Defuser di dropdown atas!', 'amber');
+                return;
+            }
+            clearInterval(p4Interval);
+            gameState.p4Strikes = 0;
+            gameState.p4CutWires = [];
+            gameState.p4TimerSeconds = 180;
+            gameState.p4TimerRunning = true;
+            updateBombTimerUI();
+            renderHostPhase4();
+            broadcastStateToAllClients();
+
+            playSfx('alarm');
+            showToast('BOMB ARMED!', 'Experts pandu Defuser menyusun kalimat dari HP-nya!', 'rose');
+
+            p4Interval = setInterval(() => {
+                if (gameState.p4TimerSeconds > 0 && gameState.p4TimerRunning) {
+                    gameState.p4TimerSeconds--;
+                    updateBombTimerUI();
+                    playSfx('tick');
+                    if (gameState.p4TimerSeconds === 0) {
+                        clearInterval(p4Interval);
+                        gameState.p4TimerRunning = false;
+                        playSfx('boom');
+                        showToast('KABOOM! WAKTU HABIS!', 'Bom meledak! Coba ronde berikutnya.', 'rose');
+                        broadcastStateToAllClients();
+                    }
+                }
+            }, 1000);
+        }
+
+        function handleBombWireCut(wireText) {
+            const bomb = PHASE4_BOMBS[gameState.p4BombIdx];
+            const expectedNext = bomb.correctOrder[gameState.p4CutWires.length];
+
+            if (wireText === expectedNext) {
+                gameState.p4CutWires.push(wireText);
+                playSfx('coin');
+                renderHostPhase4();
+                broadcastStateToAllClients();
+
+                if (gameState.p4CutWires.length === bomb.correctOrder.length) {
+                    bombDefusedSuccess();
+                }
+            } else {
+                triggerBombStrike();
+            }
+        }
+
+        function triggerBombStrike() {
+            gameState.p4Strikes++;
+            playSfx('error');
+            showToast('STRIKE! SALAH URUTAN KABEL!', `Strike ${gameState.p4Strikes} / 3!`, 'rose');
+            if (gameState.p4Strikes >= 3) {
+                clearInterval(p4Interval);
+                gameState.p4TimerRunning = false;
+                playSfx('boom');
+                showToast('3 STRIKES — BOMB DETONATED!', 'Bom meledak! Lanjut ke prompt berikutnya.', 'rose');
+            }
+            renderHostPhase4();
+            broadcastStateToAllClients();
+        }
+
+        function bombDefusedSuccess() {
+            clearInterval(p4Interval);
+            gameState.p4TimerRunning = false;
+            playSfx('victory');
+
+            // Award +400 XP to Defuser and +150 XP to all Experts
+            Object.values(gameState.players).forEach(p => {
+                if (p.id === gameState.p4DefuserId) p.xp += 400;
+                else p.xp += 150;
+            });
+
+            showToast('BOMB DEFUSED! (+400 XP)', 'Luar biasa! Bom berhasil dijinakkan tepat waktu!', 'emerald');
+            saveHostState();
+            renderHostAll();
+            broadcastStateToAllClients();
+        }
+
+        function nextBombPrompt() {
+            clearInterval(p4Interval);
+            gameState.p4TimerRunning = false;
+            gameState.p4BombIdx = (gameState.p4BombIdx + 1) % PHASE4_BOMBS.length;
+            gameState.p4Strikes = 0;
+            gameState.p4CutWires = [];
+            gameState.p4TimerSeconds = 180;
+            updateBombTimerUI();
+            renderHostPhase4();
+            broadcastStateToAllClients();
+        }
+
+        // =========================================================================
+        // 10. PODIUM & PRINTABLE PDF TACTICAL BADGES
+        // =========================================================================
+        function renderPodiumBadges() {
+            const container = document.getElementById('print-badges-sheet');
+            const commanderName = document.getElementById('commander-name-input')?.value || 'Time Bureau Commander';
+            const players = Object.values(gameState.players).sort((a, b) => b.xp - a.xp);
+
+            const titles = [
+                'THE ULTIMATE TIME LORD',
+                'CHRONOS GRAND MASTER',
+                'QUANTUM DETECTIVE',
+                'TEMPORAL SPECIALIST',
+                'CHRONOS VANGUARD'
+            ];
+
+            if (players.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center text-slate-500 font-mono text-sm py-10">Belum ada pemain untuk dicetak lencananya.</div>`;
+                return;
+            }
+
+            container.innerHTML = players.map((p, idx) => {
+                const av = AVATARS.find(a => a.id === p.avatar) || AVATARS[0];
+                const rankTitle = titles[idx] || 'TIME BUREAU AGENT';
+                return `
+                    <div class="print-badge-card rounded-3xl bg-slate-900 border-2 ${idx === 0 ? 'border-amber-400 glow-amber' : 'border-cyan-500/50'} p-6 flex flex-col justify-between space-y-5 shadow-xl">
+                        <div class="flex items-center justify-between border-b border-slate-700/60 pb-3">
+                            <div>
+                                <div class="font-mono text-[10px] uppercase tracking-widest text-cyan-400 font-bold">TIME BUREAU CERTIFICATION</div>
+                                <div class="font-display font-black text-xs text-slate-400">RANK #${idx + 1} // 16 TENSES MASTERY</div>
+                            </div>
+                            <span class="text-3xl">${av.icon}</span>
+                        </div>
+
+                        <div class="text-center py-2 space-y-1">
+                            <div class="font-mono text-xs text-amber-400 font-extrabold uppercase tracking-wider">${rankTitle}</div>
+                            <h3 class="font-display font-black text-2xl sm:text-3xl text-white uppercase tracking-wide">${p.name}</h3>
+                            <div class="inline-block mt-2 px-4 py-1 rounded-full bg-slate-950 border border-slate-700 font-mono font-black text-base text-emerald-400">
+                                FINAL SCORE: ${p.xp} XP
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-700/60 flex items-end justify-between text-xs font-mono">
+                            <div>
+                                <div class="text-[10px] text-slate-400">MISSION:</div>
+                                <div class="font-bold text-slate-200">Time Traveler's Heist</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-[10px] text-slate-400">VERIFIED BY:</div>
+                                <div class="font-bold text-cyan-300 underline">${commanderName}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 11. CLIENT (SMARTPHONE CONTROLLER) LOGIC & AUTO-RECONNECT
+        // =========================================================================
+        let clientPeer = null;
+        let clientConn = null;
+        let clientProfile = {
+            playerId: '',
+            roomCode: '',
+            name: '',
+            avatar: 'ninja'
+        };
+        let clientLiveState = null;
+        let selectedBetChoice = 'valid';
+
+        function showClientJoinScreen(prefillRoom = '') {
+            document.getElementById('view-landing').classList.add('hidden');
+            document.getElementById('view-client').classList.remove('hidden');
+
+            // Render 6 Cyberpunk Avatars
+            const avGrid = document.getElementById('client-avatar-grid');
+            avGrid.innerHTML = AVATARS.map(av => `
+                <button type="button" onclick="selectClientAvatar('${av.id}')" id="av-btn-${av.id}" class="p-2.5 rounded-xl border text-center transition-all ${
+                    clientProfile.avatar === av.id
+                        ? 'bg-cyan-500/20 border-cyan-400 scale-105'
+                        : 'bg-slate-950 border-slate-800 hover:border-slate-600'
+                }">
+                    <div class="text-2xl">${av.icon}</div>
+                    <div class="font-mono text-[9px] text-slate-300 mt-1 truncate">${av.name}</div>
+                </button>
+            `).join('');
+
+            // Check saved client profile in localStorage for seamless auto-reconnect
+            const savedClient = localStorage.getItem('heist_client_profile');
+            if (savedClient) {
+                const parsed = JSON.parse(savedClient);
+                clientProfile = { ...clientProfile, ...parsed };
+                if (prefillRoom) clientProfile.roomCode = prefillRoom;
+                document.getElementById('client-room-input').value = clientProfile.roomCode;
+                document.getElementById('client-name-input').value = clientProfile.name;
+                selectClientAvatar(clientProfile.avatar);
+
+                // If room matches URL param, auto-reconnect immediately!
+                if (prefillRoom && clientProfile.name && clientProfile.playerId) {
+                    connectClientToHost();
+                }
+            } else if (prefillRoom) {
+                document.getElementById('client-room-input').value = prefillRoom;
+            }
+        }
+
+        function selectClientAvatar(avId) {
+            clientProfile.avatar = avId;
+            playSfx('click');
+            AVATARS.forEach(av => {
+                const btn = document.getElementById(`av-btn-${av.id}`);
+                if (btn) {
+                    btn.className = `p-2.5 rounded-xl border text-center transition-all ${
+                        av.id === avId
+                            ? 'bg-cyan-500/20 border-cyan-400 scale-105'
+                            : 'bg-slate-950 border-slate-800 hover:border-slate-600'
+                    }`;
+                }
+            });
+        }
+
+        function connectClientToHost() {
+            const roomVal = document.getElementById('client-room-input').value.trim().toUpperCase();
+            const nameVal = document.getElementById('client-name-input').value.trim();
+
+            if (!roomVal || !nameVal) {
+                showToast('DATA BELUM LENGKAP', 'Isi Kode Room dan Nama Agen terlebih dahulu!', 'amber');
+                return;
+            }
+
+            if (!clientProfile.playerId) {
+                clientProfile.playerId = 'AGENT-' + Math.random().toString(36).substring(2, 9).toUpperCase();
+            }
+            clientProfile.roomCode = roomVal;
+            clientProfile.name = nameVal;
+            localStorage.setItem('heist_client_profile', JSON.stringify(clientProfile));
+
+            const joinBtn = document.getElementById('client-join-btn');
+            joinBtn.disabled = true;
+            joinBtn.textContent = 'CONNECTING TO HOST...';
+
+            if (clientPeer) clientPeer.destroy();
+            clientPeer = new Peer();
+
+            clientPeer.on('open', () => {
+                const hostPeerId = `TIMEHEIST-${roomVal}`;
+                clientConn = clientPeer.connect(hostPeerId, { reliable: true });
+
+                clientConn.on('open', () => {
+                    playSfx('join');
+                    document.getElementById('client-join-box').classList.add('hidden');
+                    document.getElementById('client-controller-box').classList.remove('hidden');
+
+                    const avObj = AVATARS.find(a => a.id === clientProfile.avatar) || AVATARS[0];
+                    document.getElementById('client-hud-avatar').textContent = avObj.icon;
+                    document.getElementById('client-hud-name').textContent = clientProfile.name;
+
+                    clientConn.send({
+                        type: 'JOIN_OR_RECONNECT',
+                        playerId: clientProfile.playerId,
+                        name: clientProfile.name,
+                        avatar: clientProfile.avatar
+                    });
+                });
+
+                clientConn.on('data', (data) => {
+                    if (data.type === 'STATE_SYNC') {
+                        clientLiveState = data;
+                        renderClientController();
+                    }
+                });
+
+                clientConn.on('close', () => {
+                    document.getElementById('client-conn-dot').className = 'w-2 h-2 rounded-full bg-rose-500 animate-ping';
+                    showToast('DISCONNECTED', 'Koneksi terputus. Mencoba menghubungkan ulang...', 'rose');
+                    setTimeout(() => connectClientToHost(), 2500);
+                });
+            });
+
+            clientPeer.on('error', () => {
+                joinBtn.disabled = false;
+                joinBtn.innerHTML = 'JOIN ARENA <i class="fa-solid fa-bolt ml-1"></i>';
+                showToast('ROOM TIDAK DITEMUKAN', 'Pastikan Kode Room sesuai layar proyektor & Host sudah aktif.', 'rose');
+            });
+        }
+
+        function clientDisconnectReset() {
+            localStorage.removeItem('heist_client_profile');
+            if (clientPeer) clientPeer.destroy();
+            location.reload();
+        }
+
+        function renderClientController() {
+            if (!clientLiveState) return;
+            const { stage, player, allPlayers, p1, p2, sq, p3, p4 } = clientLiveState;
+
+            document.getElementById('client-hud-xp').textContent = player.xp;
+
+            // Render Power-Up Inventory
+            const puList = document.getElementById('client-powerup-list');
+            const puCount = document.getElementById('client-pu-count');
+            const myPowerUps = player.powerUps || [];
+            puCount.textContent = `${myPowerUps.length} Kartu`;
+
+            if (myPowerUps.length === 0) {
+                puList.innerHTML = `<span class="text-[11px] text-slate-500 font-mono">Belum ada kartu Power-Up.</span>`;
+            } else {
+                puList.innerHTML = myPowerUps.map((pu, idx) => `
+                    <button onclick="clientTriggerPowerUp(${idx})" class="shrink-0 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-mono text-xs font-bold flex items-center gap-1.5 shadow">
+                        <i class="fa-solid ${pu.icon}"></i> ${pu.name}
+                    </button>
+                `).join('');
+            }
+
+            const screen = document.getElementById('client-stage-screen');
+
+            // STAGE: LOBBY
+            if (stage === 'lobby') {
+                screen.innerHTML = `
+                    <div class="w-16 h-16 rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-3xl animate-bounce">
+                        <i class="fa-solid fa-satellite-dish"></i>
+                    </div>
+                    <h2 class="font-display font-black text-xl text-white">TERHUBUNG KE MARKAS!</h2>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Lihat layar proyektor. Permainan akan segera dimulai oleh Commander!
+                    </p>
+                `;
+            }
+            // STAGE: PHASE 1 (CHRONO BUZZER)
+            else if (stage === 'phase1') {
+                const isWinner = p1.buzzerWinner === player.id;
+                const isLocked = p1.buzzerLocked;
+
+                screen.innerHTML = `
+                    <div class="font-mono text-xs text-cyan-400 font-bold uppercase">PHASE 1 // SPEED PUZZLE</div>
+                    <h2 class="font-display font-bold text-lg text-white">TEKAN BUZZER JIKA TAHU POSISI KARTU!</h2>
+                    <button onclick="clientPressBuzzer()" ${isLocked ? 'disabled' : ''} class="tactile-btn w-44 h-44 rounded-full border-8 font-display font-black text-xl tracking-wider shadow-2xl transition-all flex flex-col items-center justify-center gap-2 ${
+                        isWinner
+                            ? 'bg-emerald-500 border-emerald-800 text-slate-950 scale-105'
+                            : isLocked
+                                ? 'bg-slate-800 border-slate-900 text-slate-500 opacity-50'
+                                : 'bg-gradient-to-b from-rose-500 to-rose-700 border-rose-950 text-white active:scale-95 glow-rose'
+                    }">
+                        <i class="fa-solid fa-bell text-3xl"></i>
+                        <span>${isWinner ? 'GILIRANMU!' : isLocked ? 'LOCKED' : 'BUZZ!'}</span>
+                    </button>
+                `;
+            }
+            // STAGE: PHASE 2 (CHRONOS AUCTION)
+            else if (stage === 'phase2') {
+                if (!p2.bettingOpen) {
+                    screen.innerHTML = `
+                        <i class="fa-solid fa-gavel text-4xl text-amber-400"></i>
+                        <h2 class="font-display font-bold text-lg text-white">CHRONOS AUCTION</h2>
+                        <p class="text-xs text-slate-400">Perhatikan kalimat di layar proyektor. Tunggu Commander membuka sesi taruhan!</p>
+                    `;
+                } else if (p2.myBet) {
+                    screen.innerHTML = `
+                        <i class="fa-solid fa-lock text-4xl text-emerald-400"></i>
+                        <h2 class="font-display font-bold text-lg text-white">TARUHAN TERKUNCI!</h2>
+                        <div class="px-4 py-2 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-amber-400">
+                            ${p2.myBet.choice.toUpperCase()} — ${p2.myBet.amount} XP
+                        </div>
+                        <p class="text-xs text-slate-400">Menunggu pemain lain mengunci taruhan...</p>
+                    `;
+                } else {
+                    const maxBet = Math.max(50, player.xp);
+                    screen.innerHTML = `
+                        <div class="w-full space-y-4 text-left">
+                            <div class="font-mono text-xs text-amber-400 font-bold text-center">PASANG TARUHAN RAHASIA</div>
+                            <p class="text-xs text-white bg-slate-950 p-3 rounded-xl border border-slate-800 italic">"${p2.sentence}"</p>
+                            
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="setBetChoice('valid')" id="bet-choice-valid" class="py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 font-mono text-xs font-extrabold">
+                                    ✓ 100% VALID
+                                </button>
+                                <button onclick="setBetChoice('trap')" id="bet-choice-trap" class="py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-400 font-mono text-xs font-extrabold">
+                                    ✕ GRAMMAR TRAP
+                                </button>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between font-mono text-xs mb-1">
+                                    <span class="text-slate-400">JUMLAH TARUHAN:</span>
+                                    <span id="bet-slider-val" class="text-amber-400 font-bold">50 XP</span>
+                                </div>
+                                <input type="range" id="bet-amount-slider" min="50" max="${maxBet}" step="50" value="50" oninput="document.getElementById('bet-slider-val').textContent = this.value + ' XP'" class="w-full accent-amber-400">
+                            </div>
+
+                            <button onclick="clientSubmitBet()" class="tactile-btn w-full py-3 rounded-xl bg-amber-500 text-slate-950 border-amber-800 font-display font-black text-sm">
+                                LOCK WAGER <i class="fa-solid fa-lock ml-1"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+            // STAGE: SIDE QUEST
+            else if (stage === 'sidequest') {
+                if (sq.submitted) {
+                    screen.innerHTML = `
+                        <i class="fa-solid fa-vault text-4xl text-purple-400"></i>
+                        <h2 class="font-display font-bold text-lg text-white">TERSIPAN DI BRANKAS!</h2>
+                        <p class="text-xs text-slate-400">Kalimat absurdmu akan dibuka oleh Commander setelah jam istirahat selesai!</p>
+                    `;
+                } else {
+                    screen.innerHTML = `
+                        <div class="w-full space-y-3 text-left">
+                            <div class="font-mono text-xs text-purple-400 font-bold text-center">BREAK SIDE QUEST (+300 XP)</div>
+                            <p class="text-xs text-slate-300">Tulis 1 kalimat <strong>Past Future Perfect Continuous</strong> (<code class="text-amber-300">would have been + V-ing</code>) paling absurd tentang teman sekelasmu!</p>
+                            <textarea id="sq-text-input" rows="3" placeholder="Contoh: By midnight, Raka would have been crying for 5 hours if..." class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-purple-400 outline-none"></textarea>
+                            <button onclick="clientSubmitSideQuest()" class="tactile-btn w-full py-3 rounded-xl bg-purple-500 text-slate-950 border-purple-800 font-display font-black text-sm">
+                                KIRIM KE BRANKAS <i class="fa-solid fa-paper-plane ml-1"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+            // STAGE: PHASE 3 (MURDER MYSTERY)
+            else if (stage === 'phase3') {
+                const isThief = player.role === 'thief';
+                const alibi = player.alibi;
+
+                let voteHtml = '';
+                if (p3.votingOpen && !p3.myVote) {
+                    const suspects = allPlayers.filter(x => x.id !== player.id);
+                    voteHtml = `
+                        <div class="w-full pt-3 border-t border-slate-800 space-y-2">
+                            <div class="font-mono text-xs text-amber-400 font-bold">VOTING: SIAPA TIME THIEF-NYA?</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                ${suspects.map(s => `
+                                    <button onclick="clientSubmitVote('${s.id}')" class="py-2 px-3 rounded-xl bg-rose-600/20 hover:bg-rose-600 border border-rose-500/50 text-white font-bold text-xs">
+                                        ${s.name}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else if (p3.myVote) {
+                    voteHtml = `<div class="font-mono text-xs text-emerald-400 pt-2">✓ Suaramu sudah terkunci!</div>`;
+                }
+
+                screen.innerHTML = `
+                    <div class="w-full text-left space-y-3">
+                        <div class="p-3 rounded-xl border-2 ${isThief ? 'bg-rose-950/50 border-rose-500' : 'bg-cyan-950/40 border-cyan-500'}">
+                            <div class="font-mono text-[10px] uppercase ${isThief ? 'text-rose-400' : 'text-cyan-400'}">PERAN RAHASIAMU:</div>
+                            <div class="font-display font-black text-lg text-white">
+                                ${isThief ? '🎭 THE TIME THIEF (PELAKU!)' : '🕵️ TIME BUREAU AGENT'}
+                            </div>
+                        </div>
+
+                        ${alibi ? `
+                            <div class="space-y-1.5 text-xs bg-slate-950 p-3 rounded-xl border border-slate-800">
+                                <div class="font-mono text-[10px] text-amber-400 font-bold">TIMELINE ALIBIMU:</div>
+                                <p class="text-slate-300"><strong>Yesterday:</strong> ${alibi.yesterday}</p>
+                                <p class="text-slate-300"><strong>This Morning:</strong> ${alibi.morning}</p>
+                                <p class="text-slate-300"><strong>Right Now:</strong> ${alibi.now}</p>
+                                <p class="text-slate-300"><strong>Tonight:</strong> ${alibi.tonight}</p>
+                            </div>
+                        ` : '<p class="text-xs text-slate-400">Menunggu pembagian peran dari Commander...</p>'}
+
+                        ${voteHtml}
+                    </div>
+                `;
+            }
+            // STAGE: PHASE 4 (BOMB DEFUSAL)
+            else if (stage === 'phase4') {
+                const isDefuser = (p4.defuserId === player.id);
+
+                if (isDefuser) {
+                    screen.innerHTML = `
+                        <div class="w-full space-y-3">
+                            <div class="px-3 py-1 rounded-full bg-rose-600/20 text-rose-400 font-mono text-xs font-bold animate-pulse">
+                                KAMU ADALAH DEFUSER!
+                            </div>
+                            <p class="text-xs text-slate-300">Dengarkan instruksi temanmu (Experts) dan potong kabel sesuai urutan tenses yang benar!</p>
+                            <div class="grid grid-cols-1 gap-2.5 pt-2">
+                                ${p4.wires.map((w, i) => {
+                                    const alreadyCut = p4.cutWires.includes(w);
+                                    const wireColors = ['border-cyan-500 bg-cyan-950/40', 'border-amber-500 bg-amber-950/40', 'border-emerald-500 bg-emerald-950/40', 'border-purple-500 bg-purple-950/40'];
+                                    return `
+                                        <button onclick="clientCutWire('${w.replace(/'/g, "\\'")}')" ${alreadyCut || !p4.timerRunning ? 'disabled' : ''} class="tactile-btn py-3.5 px-4 rounded-xl border-2 ${alreadyCut ? 'opacity-25 border-slate-700 bg-slate-950' : wireColors[i % 4]} font-mono font-extrabold text-sm text-white">
+                                            <i class="fa-solid fa-scissors mr-2"></i> ${w}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    screen.innerHTML = `
+                        <i class="fa-solid fa-headset text-4xl text-cyan-400"></i>
+                        <h2 class="font-display font-bold text-lg text-white">KAMU ADALAH EXPERT!</h2>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Lihat kalimat & rumus di layar proyektor! Pandu <strong>Defuser</strong> memotong kabel dengan urutan yang benar tanpa langsung membacakan terjemahannya!
+                        </p>
+                    `;
+                }
+            }
+            // STAGE: PODIUM
+            else if (stage === 'podium') {
+                screen.innerHTML = `
+                    <i class="fa-solid fa-trophy text-5xl text-amber-400 animate-bounce"></i>
+                    <h2 class="font-display font-black text-xl text-white">MISSION COMPLETE!</h2>
+                    <div class="font-mono text-base font-bold text-emerald-400">SKOR AKHIR: ${player.xp} XP</div>
+                    <p class="text-xs text-slate-400">Lihat layar proyektor untuk sertifikat lencana kemenanganmu!</p>
+                `;
+            }
+        }
+
+        // Client Action Senders
+        function clientPressBuzzer() {
+            if (!clientConn || !clientConn.open) return;
+            playSfx('buzzer');
+            clientConn.send({ type: 'P1_BUZZ', playerId: clientProfile.playerId });
+        }
+
+        function setBetChoice(choice) {
+            selectedBetChoice = choice;
+            playSfx('click');
+            const vBtn = document.getElementById('bet-choice-valid');
+            const tBtn = document.getElementById('bet-choice-trap');
+            if (choice === 'valid') {
+                vBtn.className = 'py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 font-mono text-xs font-extrabold';
+                tBtn.className = 'py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-400 font-mono text-xs font-extrabold';
+            } else {
+                tBtn.className = 'py-2.5 rounded-xl border-2 border-rose-500 bg-rose-500/20 text-rose-300 font-mono text-xs font-extrabold';
+                vBtn.className = 'py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-400 font-mono text-xs font-extrabold';
+            }
+        }
+
+        function clientSubmitBet() {
+            const amount = document.getElementById('bet-amount-slider').value;
+            playSfx('coin');
+            clientConn.send({
+                type: 'P2_SUBMIT_BET',
+                playerId: clientProfile.playerId,
+                amount: Number(amount),
+                choice: selectedBetChoice
+            });
+        }
+
+        function clientSubmitSideQuest() {
+            const text = document.getElementById('sq-text-input').value.trim();
+            if (!text) {
+                showToast('TULIS KALIMAT DULU', 'Isi kalimat absurdmu sebelum mengirim!', 'amber');
+                return;
+            }
+            playSfx('join');
+            clientConn.send({
+                type: 'SQ_SUBMIT',
+                playerId: clientProfile.playerId,
+                text: text
+            });
+        }
+
+        function clientSubmitVote(targetId) {
+            playSfx('click');
+            clientConn.send({
+                type: 'P3_VOTE',
+                playerId: clientProfile.playerId,
+                targetId: targetId
+            });
+        }
+
+        function clientCutWire(wireText) {
+            playSfx('click');
+            clientConn.send({
+                type: 'P4_CUT_WIRE',
+                playerId: clientProfile.playerId,
+                wireText: wireText
+            });
+        }
+
+        function clientTriggerPowerUp(puIdx) {
+            playSfx('boom');
+            clientConn.send({
+                type: 'USE_POWERUP',
+                playerId: clientProfile.playerId,
+                powerUpIdx: puIdx
+            });
+        }
+
+        // =========================================================================
+        // 12. INITIALIZATION ON WINDOW LOAD (AUTO-DETECT QR ?room=XXXX)
+        // =========================================================================
+        window.onload = function () {
+            const params = new URLSearchParams(window.location.search);
+            const roomParam = params.get('room');
+
+            if (roomParam) {
+                // Automatically boot into Smartphone Client Mode when QR code is scanned!
+                showClientJoinScreen(roomParam.toUpperCase());
+            } else {
+                // Check if Host has a saved session
+                const savedHost = localStorage.getItem('heist_host_state');
+                if (savedHost) {
+                    try {
+                        const parsed = JSON.parse(savedHost);
+                        if (parsed && parsed.roomCode) {
+                            document.getElementById('saved-room-code').textContent = parsed.roomCode;
+                            document.getElementById('resume-host-banner').classList.remove('hidden');
+                        }
+                    } catch (e) {}
+                }
+            }
+        };
+    </script>
+</body>
+</html>
