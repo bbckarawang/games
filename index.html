@@ -99,37 +99,6 @@
             border: 6px solid #ffffff;
         }
 
-        /* Custom Range Slider for Mobile Touch */
-        input[type="range"].wager-slider {
-            -webkit-appearance: none;
-            appearance: none;
-            height: 12px;
-            background: #0f172a;
-            border-radius: 999px;
-            border: 1px solid #334155;
-            outline: none;
-        }
-        input[type="range"].wager-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: #f59e0b;
-            border: 3px solid #ffffff;
-            cursor: pointer;
-            box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
-        }
-        input[type="range"].wager-slider::-moz-range-thumb {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: #f59e0b;
-            border: 3px solid #ffffff;
-            cursor: pointer;
-            box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
-        }
-
         /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #0B1120; }
@@ -231,7 +200,7 @@
                         <i class="fa-solid fa-mobile-screen-button"></i>
                     </div>
                     <div>
-                        <span class="font-mono text-xs text-emerald-400 font-bold uppercase">UNTUK HP SISWA (2–5 AGEN)</span>
+                        <span class="font-mono text-xs text-emerald-400 font-bold uppercase">UNTUK HP SISWA (5 AGEN)</span>
                         <h2 class="font-display font-black text-2xl text-white mt-1">JOIN ROOM</h2>
                     </div>
                     <p class="text-sm text-slate-400 leading-relaxed">
@@ -315,7 +284,7 @@
                     <button onclick="hostAddDemoBot()" title="Tambah Agen Simulasi (Jika HP siswa mati)" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono text-xs flex items-center gap-1.5 transition">
                         <i class="fa-solid fa-robot text-cyan-400"></i> <span class="hidden md:inline">+BOT</span>
                     </button>
-                    <button onclick="confirmResetAllXP()" title="Reset Semua XP ke 100" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-rose-950/50 border border-slate-700 hover:border-rose-500/50 text-slate-300 font-mono text-xs transition">
+                    <button onclick="confirmResetAllXP()" title="Reset Semua XP ke 0" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-rose-950/50 border border-slate-700 hover:border-rose-500/50 text-slate-300 font-mono text-xs transition">
                         <i class="fa-solid fa-rotate-left text-rose-400"></i>
                     </button>
                     <button onclick="toggleSound()" id="host-sound-btn" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 text-cyan-400 flex items-center justify-center">
@@ -364,7 +333,7 @@
                     <div class="lg:col-span-7 space-y-5">
                         <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 space-y-4">
                             <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 font-mono text-xs font-bold">
-                                FLEKSIBEL: 2–5 TIME AGENTS // DURASI: 3 JAM
+                                TARGET: 5 TIME AGENTS // DURASI: 3 JAM
                             </span>
                             <h2 class="font-display font-black text-2xl sm:text-4xl text-white leading-tight">
                                 MISSION: <span class="text-cyan-400">CHRONOS HEIST</span>
@@ -394,7 +363,7 @@
 
                             <div class="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800">
                                 <div class="font-mono text-xs text-slate-400">
-                                    Agen Terhubung: <strong id="lobby-player-count" class="text-emerald-400 text-base">0</strong> Agen
+                                    Agen Terhubung: <strong id="lobby-player-count" class="text-emerald-400 text-base">0</strong> / 5
                                 </div>
                                 <button onclick="hostSwitchStage('phase1')" class="tactile-btn px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 border-emerald-800 font-display font-black text-sm sm:text-base tracking-wide shadow-lg shadow-cyan-500/25">
                                     MULAI PHASE 1: TIME CODE <i class="fa-solid fa-play ml-2"></i>
@@ -490,7 +459,7 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <span id="p2-question-counter" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 font-mono text-xs font-bold text-amber-400">
-                            ITEM 1 / 8
+                            ITEM 1 / 10
                         </span>
                         <button onclick="openPhase2Betting()" id="p2-btn-open" class="tactile-btn px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 border-cyan-800 font-mono text-xs font-extrabold">
                             <i class="fa-solid fa-gavel mr-1"></i> BUKA TARUHAN HP
@@ -814,8 +783,8 @@
                     </div>
                 </div>
 
-                <button onclick="clientLeaveRoom()" title="Keluar / Edit Nama (Skor Tetap Tersimpan)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-[10px]">
-                    LEAVE / EDIT
+                <button onclick="clientDisconnectReset()" title="Ganti Nama / Keluar" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-400 font-mono text-[10px]">
+                    EXIT
                 </button>
             </header>
 
@@ -1096,6 +1065,7 @@
 
             if (savedState) {
                 gameState = savedState;
+                // Mark everyone offline until they auto-reconnect
                 Object.values(gameState.players).forEach(p => { if (!p.isBot) p.online = false; });
             } else {
                 gameState.roomCode = generateRoomCode();
@@ -1122,7 +1092,7 @@
             const peerId = `TIMEHEIST-${roomCode}`;
             hostPeer = new Peer(peerId, { debug: 1 });
 
-            hostPeer.on('open', () => {
+            hostPeer.on('open', (id) => {
                 document.getElementById('host-peer-status').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
                 showToast('P2P ROOM ONLINE', `Room ${roomCode} siap menerima koneksi HP siswa!`, 'emerald');
             });
@@ -1130,6 +1100,7 @@
             hostPeer.on('connection', (conn) => {
                 conn.on('data', (data) => handleHostIncomingMessage(conn, data));
                 conn.on('close', () => {
+                    // Find player associated with this conn
                     for (const [pid, c] of Object.entries(hostConnections)) {
                         if (c === conn && gameState.players[pid]) {
                             gameState.players[pid].online = false;
@@ -1180,40 +1151,26 @@
                 hostConnections[playerId] = conn;
 
                 if (gameState.players[playerId]) {
-                    // Reconnect existing player without creating duplicate!
+                    // Reconnect existing player!
                     gameState.players[playerId].online = true;
                     gameState.players[playerId].name = name || gameState.players[playerId].name;
                     gameState.players[playerId].avatar = avatar || gameState.players[playerId].avatar;
                     playSfx('join');
                     showToast('AGENT RECONNECTED', `${gameState.players[playerId].name} kembali dengan ${gameState.players[playerId].xp} XP!`, 'emerald');
                 } else {
-                    // Check if same name already exists offline (edge-case recovery)
-                    const existingByName = Object.values(gameState.players).find(
-                        p => !p.isBot && p.name.toLowerCase() === (name || '').toLowerCase()
-                    );
-                    if (existingByName) {
-                        delete gameState.players[existingByName.id];
-                        existingByName.id = playerId;
-                        existingByName.online = true;
-                        existingByName.avatar = avatar || existingByName.avatar;
-                        gameState.players[playerId] = existingByName;
-                        playSfx('join');
-                        showToast('PROFILE RESTORED', `${existingByName.name} dipulihkan dengan ${existingByName.xp} XP!`, 'emerald');
-                    } else {
-                        // Brand new agent joined!
-                        gameState.players[playerId] = {
-                            id: playerId,
-                            name: name,
-                            avatar: avatar || 'ninja',
-                            xp: 100,
-                            online: true,
-                            powerUps: [],
-                            role: 'agent',
-                            alibi: null
-                        };
-                        playSfx('join');
-                        showToast('NEW AGENT JOINED', `${name} bergabung ke dalam misi!`, 'cyan');
-                    }
+                    // New agent joined!
+                    gameState.players[playerId] = {
+                        id: playerId,
+                        name: name,
+                        avatar: avatar || 'ninja',
+                        xp: 100, // Starting base XP
+                        online: true,
+                        powerUps: [],
+                        role: 'agent',
+                        alibi: null
+                    };
+                    playSfx('join');
+                    showToast('NEW AGENT JOINED', `${name} bergabung ke dalam misi!`, 'cyan');
                 }
 
                 saveHostState();
@@ -1280,8 +1237,6 @@
             if (!conn || !conn.open) return;
 
             const player = gameState.players[playerId];
-            if (!player) return;
-
             const allPlayersSummary = Object.values(gameState.players).map(p => ({
                 id: p.id, name: p.name, avatar: p.avatar, xp: p.xp
             }));
@@ -1327,31 +1282,6 @@
             Object.keys(hostConnections).forEach(pid => syncStateToClient(pid));
         }
 
-        // Remove/Kick duplicate or inactive player card on Host
-        function hostRemovePlayer(playerId) {
-            const p = gameState.players[playerId];
-            if (!p) return;
-            showConfirmModal(
-                `HAPUS AGEN "${p.name.toUpperCase()}"?`,
-                `Kartu dan data pemain ${p.name} akan dihapus dari papan skor room ini.`,
-                () => {
-                    if (hostConnections[playerId]) {
-                        try { hostConnections[playerId].close(); } catch (e) {}
-                        delete hostConnections[playerId];
-                    }
-                    delete gameState.players[playerId];
-                    delete gameState.p2Bets[playerId];
-                    delete gameState.sqSubmissions[playerId];
-                    delete gameState.p3Votes[playerId];
-                    if (gameState.p4DefuserId === playerId) gameState.p4DefuserId = null;
-
-                    saveHostState();
-                    renderHostAll();
-                    showToast('AGENT REMOVED', `${p.name} telah dihapus dari arena.`, 'amber');
-                }
-            );
-        }
-
         // Add Local Bot Fallback (in case a student has no phone/battery)
         function hostAddDemoBot() {
             const botNames = ['Raka (Bot)', 'Dinda (Bot)', 'Kevin (Bot)', 'Salsa (Bot)', 'Bimo (Bot)'];
@@ -1387,6 +1317,7 @@
             gameState.stage = stageName;
             saveHostState();
 
+            // Update Tabs UI
             document.querySelectorAll('.host-tab').forEach(tab => {
                 tab.className = 'host-tab px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold border transition bg-slate-900 text-slate-400 border-slate-800 hover:text-white';
             });
@@ -1395,6 +1326,7 @@
                 activeTab.className = 'host-tab px-2.5 py-1.5 rounded-lg font-mono text-xs font-extrabold border transition bg-cyan-500 text-slate-950 border-cyan-300 shadow-lg shadow-cyan-500/20';
             }
 
+            // Show Active Panel
             document.querySelectorAll('.host-stage-panel').forEach(p => p.classList.add('hidden'));
             const panel = document.getElementById(`host-stage-${stageName}`);
             if (panel) panel.classList.remove('hidden');
@@ -1432,7 +1364,7 @@
             if (!attacker || !attacker.powerUps[puIdx]) return;
 
             const pu = attacker.powerUps[puIdx];
-            attacker.powerUps.splice(puIdx, 1);
+            attacker.powerUps.splice(puIdx, 1); // Consume card
 
             const allPlayers = Object.values(gameState.players).filter(p => p.id !== playerId);
             allPlayers.sort((a, b) => b.xp - a.xp);
@@ -1488,7 +1420,7 @@
                 const av = AVATARS.find(a => a.id === p.avatar) || AVATARS[0];
                 const isFirst = idx === 0 && p.xp > 100;
                 return `
-                    <div id="host-player-card-${p.id}" class="group relative rounded-xl bg-slate-950 border ${isFirst ? 'border-amber-400/80 shadow-md shadow-amber-500/10' : 'border-slate-800'} p-2.5 flex flex-col justify-between gap-2 transition-all">
+                    <div id="host-player-card-${p.id}" class="rounded-xl bg-slate-950 border ${isFirst ? 'border-amber-400/80 shadow-md shadow-amber-500/10' : 'border-slate-800'} p-2.5 flex flex-col justify-between gap-2 transition-all">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="text-xl shrink-0">${av.icon}</span>
@@ -1500,12 +1432,7 @@
                                     <div class="font-mono font-black text-sm text-amber-400">${p.xp} XP</div>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                ${isFirst ? '<i class="fa-solid fa-crown text-amber-400 text-xs"></i>' : ''}
-                                <button onclick="hostRemovePlayer('${p.id}')" title="Hapus Agen Ini" class="opacity-60 hover:opacity-100 w-5 h-5 rounded bg-slate-900 hover:bg-rose-600 text-slate-400 hover:text-white flex items-center justify-center text-[10px] transition">
-                                    <i class="fa-solid fa-xmark"></i>
-                                </button>
-                            </div>
+                            ${isFirst ? '<i class="fa-solid fa-crown text-amber-400 text-xs"></i>' : ''}
                         </div>
 
                         <!-- Quick Host Manual XP Buttons & PowerUp Badges -->
@@ -1592,6 +1519,7 @@
             const solverName = winnerId && gameState.players[winnerId] ? gameState.players[winnerId].name : 'Class Team';
 
             if (card.r === r && card.c === c) {
+                // Correct cell!
                 gameState.p1Solved[`${r}-${c}`] = {
                     sentence: card.sentence,
                     tense: card.tense,
@@ -1608,6 +1536,7 @@
                 renderHostAll();
                 broadcastStateToAllClients();
             } else {
+                // Wrong cell!
                 if (winnerId && gameState.players[winnerId]) {
                     gameState.players[winnerId].xp = Math.max(0, gameState.players[winnerId].xp - 25);
                 }
@@ -1662,6 +1591,7 @@
                 verdictBox.classList.add('hidden');
             }
 
+            // Render live bets list
             const players = Object.values(gameState.players);
             const betsList = document.getElementById('p2-wagers-list');
             const lockedCount = Object.keys(gameState.p2Bets).length;
@@ -1675,7 +1605,7 @@
                         const won = (bet.choice === 'valid' && item.isValid) || (bet.choice === 'trap' && !item.isValid);
                         statusHtml = `
                             <span class="font-mono text-xs font-bold ${won ? 'text-emerald-400' : 'text-rose-400'}">
-                                ${bet.choice.toUpperCase()} (${bet.amount} XP) → ${won ? `+${bet.amount}` : `-${bet.amount}`} XP
+                                ${bet.choice.toUpperCase()} (${bet.amount} XP) $\rightarrow$ ${won ? `+${bet.amount}` : `-${bet.amount}`} XP
                             </span>
                         `;
                     } else {
@@ -1695,6 +1625,7 @@
             gameState.p2BettingOpen = true;
             gameState.p2Revealed = false;
             gameState.p2Bets = {};
+            // Guarantee minimum 100 XP bank if a student ran out
             Object.values(gameState.players).forEach(p => { if (p.xp < 100) p.xp = 100; });
             playSfx('join');
             showToast('AUCTION OPEN', 'Siswa dapat memasang taruhan XP di HP sekarang!', 'cyan');
@@ -1709,6 +1640,7 @@
             gameState.p2Revealed = true;
             const item = PHASE2_ITEMS[gameState.p2ItemIdx];
 
+            // Calculate XP payouts
             Object.entries(gameState.p2Bets).forEach(([pid, bet]) => {
                 const p = gameState.players[pid];
                 if (!p) return;
@@ -1856,6 +1788,7 @@
                 return;
             }
 
+            // Pick 1 random culprit
             const culpritIdx = Math.floor(Math.random() * players.length);
             const culpritId = players[culpritIdx].id;
             gameState.p3CulpritId = culpritId;
@@ -1929,6 +1862,7 @@
                 }
             });
 
+            // If nobody caught the thief, thief gets +500 XP!
             if (caughtCount === 0 && culprit) {
                 culprit.xp += 500;
                 showToast('THE THIEF ESCAPED!', `${culprit.name} berhasil menipu semua agen (+500 XP)!`, 'rose');
@@ -1970,20 +1904,13 @@
         }
 
         // =========================================================================
-        // 9. PHASE 4 LOGIC: BOSS BATTLE — BOMB DEFUSAL (2–5 STUDENTS FLEXIBLE)
+        // 9. PHASE 4 LOGIC: BOSS BATTLE — BOMB DEFUSAL
         // =========================================================================
         function renderHostPhase4() {
             const select = document.getElementById('p4-defuser-select');
-            const players = Object.values(gameState.players);
-
-            // Auto-select first player as Defuser if none selected yet
-            if (!gameState.p4DefuserId && players.length > 0) {
-                gameState.p4DefuserId = players[0].id;
-            }
             const currentVal = gameState.p4DefuserId || '';
-
             select.innerHTML = `<option value="">-- PILIH DEFUSER (HP) --</option>` +
-                players.map(p => `<option value="${p.id}" ${p.id === currentVal ? 'selected' : ''}>${p.name}</option>`).join('');
+                Object.values(gameState.players).map(p => `<option value="${p.id}" ${p.id === currentVal ? 'selected' : ''}>${p.name}</option>`).join('');
 
             select.onchange = (e) => {
                 gameState.p4DefuserId = e.target.value;
@@ -2000,6 +1927,7 @@
             const defuser = gameState.players[gameState.p4DefuserId];
             document.getElementById('p4-active-defuser-name').textContent = defuser ? defuser.name.toUpperCase() : 'BELUM DIPILIH';
 
+            // Strikes LEDs
             const strikesEl = document.getElementById('p4-strikes-display');
             strikesEl.innerHTML = [1, 2, 3].map(n => `
                 <span class="w-6 h-6 rounded flex items-center justify-center font-mono text-xs font-black ${
@@ -2007,6 +1935,7 @@
                 }">X</span>
             `).join('');
 
+            // Cut Wires Display
             const cutContainer = document.getElementById('p4-cut-wires-display');
             if (gameState.p4CutWires.length === 0) {
                 cutContainer.innerHTML = `<span class="font-mono text-xs text-slate-500">Menunggu Defuser memotong kabel di HP...</span>`;
@@ -2024,13 +1953,9 @@
         }
 
         function startBombRound() {
-            const players = Object.values(gameState.players);
-            if (players.length === 0) {
-                showToast('BELUM ADA PEMAIN', 'Tambahkan minimal 1–2 agen terlebih dahulu!', 'amber');
-                return;
-            }
             if (!gameState.p4DefuserId) {
-                gameState.p4DefuserId = players[0].id;
+                showToast('PILIH DEFUSER DULU', 'Pilih satu pemain sebagai Defuser di dropdown atas!', 'amber');
+                return;
             }
             clearInterval(p4Interval);
             gameState.p4Strikes = 0;
@@ -2041,7 +1966,7 @@
             renderHostPhase4();
             broadcastStateToAllClients();
 
-            playSfx('buzzer');
+            playSfx('alarm');
             showToast('BOMB ARMED!', 'Experts pandu Defuser menyusun kalimat dari HP-nya!', 'rose');
 
             p4Interval = setInterval(() => {
@@ -2097,6 +2022,7 @@
             gameState.p4TimerRunning = false;
             playSfx('victory');
 
+            // Award +400 XP to Defuser and +150 XP to all Experts
             Object.values(gameState.players).forEach(p => {
                 if (p.id === gameState.p4DefuserId) p.xp += 400;
                 else p.xp += 150;
@@ -2115,16 +2041,6 @@
             gameState.p4Strikes = 0;
             gameState.p4CutWires = [];
             gameState.p4TimerSeconds = 180;
-
-            // Rotate Defuser automatically to next player in roster
-            const players = Object.values(gameState.players);
-            if (players.length > 0 && gameState.p4DefuserId) {
-                const curIdx = players.findIndex(p => p.id === gameState.p4DefuserId);
-                if (curIdx >= 0) {
-                    gameState.p4DefuserId = players[(curIdx + 1) % players.length].id;
-                }
-            }
-
             updateBombTimerUI();
             renderHostPhase4();
             broadcastStateToAllClients();
@@ -2188,11 +2104,10 @@
         }
 
         // =========================================================================
-        // 11. CLIENT (SMARTPHONE CONTROLLER) LOGIC & ANTI-DUPLICATE PERSISTENCE
+        // 11. CLIENT (SMARTPHONE CONTROLLER) LOGIC & AUTO-RECONNECT
         // =========================================================================
         let clientPeer = null;
         let clientConn = null;
-        let clientManualLeave = false;
         let clientProfile = {
             playerId: '',
             roomCode: '',
@@ -2200,35 +2115,13 @@
             avatar: 'ninja'
         };
         let clientLiveState = null;
-
-        // Persistent Phase 2 Wager Draft (survives state syncs without jumping!)
-        let wagerDraft = {
-            itemIdx: -1,
-            amount: 50,
-            choice: 'valid'
-        };
-
-        function getOrCreateDevicePlayerId() {
-            let pid = localStorage.getItem('heist_device_player_id');
-            if (!pid) {
-                pid = 'AGENT-' + Math.random().toString(36).substring(2, 10).toUpperCase();
-                localStorage.setItem('heist_device_player_id', pid);
-            }
-            return pid;
-        }
+        let selectedBetChoice = 'valid';
 
         function showClientJoinScreen(prefillRoom = '') {
             document.getElementById('view-landing').classList.add('hidden');
             document.getElementById('view-client').classList.remove('hidden');
-            document.getElementById('client-join-box').classList.remove('hidden');
-            document.getElementById('client-controller-box').classList.add('hidden');
 
-            const joinBtn = document.getElementById('client-join-btn');
-            joinBtn.disabled = false;
-            joinBtn.innerHTML = 'JOIN ARENA <i class="fa-solid fa-bolt ml-1"></i>';
-
-            clientProfile.playerId = getOrCreateDevicePlayerId();
-
+            // Render 6 Cyberpunk Avatars
             const avGrid = document.getElementById('client-avatar-grid');
             avGrid.innerHTML = AVATARS.map(av => `
                 <button type="button" onclick="selectClientAvatar('${av.id}')" id="av-btn-${av.id}" class="p-2.5 rounded-xl border text-center transition-all ${
@@ -2241,16 +2134,18 @@
                 </button>
             `).join('');
 
+            // Check saved client profile in localStorage for seamless auto-reconnect
             const savedClient = localStorage.getItem('heist_client_profile');
             if (savedClient) {
                 const parsed = JSON.parse(savedClient);
-                clientProfile = { ...clientProfile, ...parsed, playerId: getOrCreateDevicePlayerId() };
+                clientProfile = { ...clientProfile, ...parsed };
                 if (prefillRoom) clientProfile.roomCode = prefillRoom;
                 document.getElementById('client-room-input').value = clientProfile.roomCode;
                 document.getElementById('client-name-input').value = clientProfile.name;
                 selectClientAvatar(clientProfile.avatar);
 
-                if (prefillRoom && clientProfile.name && !clientManualLeave) {
+                // If room matches URL param, auto-reconnect immediately!
+                if (prefillRoom && clientProfile.name && clientProfile.playerId) {
                     connectClientToHost();
                 }
             } else if (prefillRoom) {
@@ -2282,8 +2177,9 @@
                 return;
             }
 
-            clientManualLeave = false;
-            clientProfile.playerId = getOrCreateDevicePlayerId();
+            if (!clientProfile.playerId) {
+                clientProfile.playerId = 'AGENT-' + Math.random().toString(36).substring(2, 9).toUpperCase();
+            }
             clientProfile.roomCode = roomVal;
             clientProfile.name = nameVal;
             localStorage.setItem('heist_client_profile', JSON.stringify(clientProfile));
@@ -2292,9 +2188,7 @@
             joinBtn.disabled = true;
             joinBtn.textContent = 'CONNECTING TO HOST...';
 
-            if (clientPeer) {
-                try { clientPeer.destroy(); } catch (e) {}
-            }
+            if (clientPeer) clientPeer.destroy();
             clientPeer = new Peer();
 
             clientPeer.on('open', () => {
@@ -2305,7 +2199,6 @@
                     playSfx('join');
                     document.getElementById('client-join-box').classList.add('hidden');
                     document.getElementById('client-controller-box').classList.remove('hidden');
-                    document.getElementById('client-conn-dot').className = 'w-2 h-2 rounded-full bg-emerald-400';
 
                     const avObj = AVATARS.find(a => a.id === clientProfile.avatar) || AVATARS[0];
                     document.getElementById('client-hud-avatar').textContent = avObj.icon;
@@ -2327,12 +2220,9 @@
                 });
 
                 clientConn.on('close', () => {
-                    if (clientManualLeave) return;
                     document.getElementById('client-conn-dot').className = 'w-2 h-2 rounded-full bg-rose-500 animate-ping';
                     showToast('DISCONNECTED', 'Koneksi terputus. Mencoba menghubungkan ulang...', 'rose');
-                    setTimeout(() => {
-                        if (!clientManualLeave) connectClientToHost();
-                    }, 2500);
+                    setTimeout(() => connectClientToHost(), 2500);
                 });
             });
 
@@ -2343,17 +2233,10 @@
             });
         }
 
-        // Leave room temporarily or edit profile WITHOUT wiping playerId or XP!
-        function clientLeaveRoom() {
-            clientManualLeave = true;
-            if (clientConn) {
-                try { clientConn.close(); } catch (e) {}
-            }
-            if (clientPeer) {
-                try { clientPeer.destroy(); } catch (e) {}
-            }
-            showToast('KELUAR SEMENTARA', 'Skormu tetap aman di proyektor. Klik JOIN ARENA untuk masuk kembali!', 'cyan');
-            showClientJoinScreen(clientProfile.roomCode);
+        function clientDisconnectReset() {
+            localStorage.removeItem('heist_client_profile');
+            if (clientPeer) clientPeer.destroy();
+            location.reload();
         }
 
         function renderClientController() {
@@ -2412,7 +2295,7 @@
                     </button>
                 `;
             }
-            // STAGE: PHASE 2 (CHRONOS AUCTION — SMOOTH WAGER SLIDER)
+            // STAGE: PHASE 2 (CHRONOS AUCTION)
             else if (stage === 'phase2') {
                 if (!p2.bettingOpen) {
                     screen.innerHTML = `
@@ -2430,54 +2313,30 @@
                         <p class="text-xs text-slate-400">Menunggu pemain lain mengunci taruhan...</p>
                     `;
                 } else {
-                    const maxBet = Math.max(50, Math.floor(player.xp / 50) * 50);
-
-                    // Initialize wagerDraft once per auction item so re-renders preserve exact user slider position!
-                    if (wagerDraft.itemIdx !== p2.itemIdx) {
-                        wagerDraft.itemIdx = p2.itemIdx;
-                        wagerDraft.amount = Math.min(100, maxBet);
-                        wagerDraft.choice = 'valid';
-                    }
-                    if (wagerDraft.amount > maxBet) wagerDraft.amount = maxBet;
-                    if (wagerDraft.amount < 50) wagerDraft.amount = 50;
-
+                    const maxBet = Math.max(50, player.xp);
                     screen.innerHTML = `
                         <div class="w-full space-y-4 text-left">
                             <div class="font-mono text-xs text-amber-400 font-bold text-center">PASANG TARUHAN RAHASIA</div>
                             <p class="text-xs text-white bg-slate-950 p-3 rounded-xl border border-slate-800 italic">"${p2.sentence}"</p>
                             
                             <div class="grid grid-cols-2 gap-2">
-                                <button type="button" onclick="setBetChoice('valid')" id="bet-choice-valid" class="py-2.5 rounded-xl border-2 font-mono text-xs font-extrabold transition ${
-                                    wagerDraft.choice === 'valid'
-                                        ? 'border-emerald-500 bg-emerald-500/20 text-emerald-300'
-                                        : 'border-slate-700 bg-slate-950 text-slate-400'
-                                }">
+                                <button onclick="setBetChoice('valid')" id="bet-choice-valid" class="py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 font-mono text-xs font-extrabold">
                                     ✓ 100% VALID
                                 </button>
-                                <button type="button" onclick="setBetChoice('trap')" id="bet-choice-trap" class="py-2.5 rounded-xl border-2 font-mono text-xs font-extrabold transition ${
-                                    wagerDraft.choice === 'trap'
-                                        ? 'border-rose-500 bg-rose-500/20 text-rose-300'
-                                        : 'border-slate-700 bg-slate-950 text-slate-400'
-                                }">
+                                <button onclick="setBetChoice('trap')" id="bet-choice-trap" class="py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-400 font-mono text-xs font-extrabold">
                                     ✕ GRAMMAR TRAP
                                 </button>
                             </div>
 
-                            <div class="space-y-2 bg-slate-950 p-3 rounded-2xl border border-slate-800">
-                                <div class="flex justify-between items-center font-mono text-xs">
-                                    <span class="text-slate-400">TARUHAN XP:</span>
-                                    <span id="bet-slider-val" class="text-amber-400 font-black text-base">${wagerDraft.amount} XP</span>
+                            <div>
+                                <div class="flex justify-between font-mono text-xs mb-1">
+                                    <span class="text-slate-400">JUMLAH TARUHAN:</span>
+                                    <span id="bet-slider-val" class="text-amber-400 font-bold">50 XP</span>
                                 </div>
-                                <input type="range" id="bet-amount-slider" min="50" max="${maxBet}" step="50" value="${wagerDraft.amount}" oninput="updateWagerDraftAmount(this.value)" class="wager-slider w-full">
-                                <div class="grid grid-cols-4 gap-1.5 pt-1">
-                                    <button type="button" onclick="stepWagerDraft(-50, ${maxBet})" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-mono text-[11px] font-bold text-slate-200">-50</button>
-                                    <button type="button" onclick="stepWagerDraft(50, ${maxBet})" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-mono text-[11px] font-bold text-slate-200">+50</button>
-                                    <button type="button" onclick="setWagerDraftExact(${Math.max(50, Math.floor((maxBet / 2) / 50) * 50)}, ${maxBet})" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-mono text-[11px] font-bold text-cyan-300">50%</button>
-                                    <button type="button" onclick="setWagerDraftExact(${maxBet}, ${maxBet})" class="py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 font-mono text-[11px] font-bold text-amber-300">ALL IN</button>
-                                </div>
+                                <input type="range" id="bet-amount-slider" min="50" max="${maxBet}" step="50" value="50" oninput="document.getElementById('bet-slider-val').textContent = this.value + ' XP'" class="w-full accent-amber-400">
                             </div>
 
-                            <button type="button" onclick="clientSubmitBet()" class="tactile-btn w-full py-3 rounded-xl bg-amber-500 text-slate-950 border-amber-800 font-display font-black text-sm">
+                            <button onclick="clientSubmitBet()" class="tactile-btn w-full py-3 rounded-xl bg-amber-500 text-slate-950 border-amber-800 font-display font-black text-sm">
                                 LOCK WAGER <i class="fa-solid fa-lock ml-1"></i>
                             </button>
                         </div>
@@ -2489,7 +2348,7 @@
                 if (sq.submitted) {
                     screen.innerHTML = `
                         <i class="fa-solid fa-vault text-4xl text-purple-400"></i>
-                        <h2 class="font-display font-bold text-lg text-white">TERSIMPAN DI BRANKAS!</h2>
+                        <h2 class="font-display font-bold text-lg text-white">TERSIPAN DI BRANKAS!</h2>
                         <p class="text-xs text-slate-400">Kalimat absurdmu akan dibuka oleh Commander setelah jam istirahat selesai!</p>
                     `;
                 } else {
@@ -2597,57 +2456,36 @@
             }
         }
 
-        // Phase 2 Smooth Wager Controls
-        function updateWagerDraftAmount(val) {
-            wagerDraft.amount = Number(val);
-            const label = document.getElementById('bet-slider-val');
-            if (label) label.textContent = `${wagerDraft.amount} XP`;
-        }
-
-        function stepWagerDraft(delta, maxBet) {
-            playSfx('click');
-            const next = Math.min(maxBet, Math.max(50, wagerDraft.amount + delta));
-            setWagerDraftExact(next, maxBet);
-        }
-
-        function setWagerDraftExact(val, maxBet) {
-            playSfx('click');
-            wagerDraft.amount = Math.min(maxBet, Math.max(50, Number(val)));
-            const slider = document.getElementById('bet-amount-slider');
-            const label = document.getElementById('bet-slider-val');
-            if (slider) slider.value = wagerDraft.amount;
-            if (label) label.textContent = `${wagerDraft.amount} XP`;
-        }
-
-        function setBetChoice(choice) {
-            wagerDraft.choice = choice;
-            playSfx('click');
-            const vBtn = document.getElementById('bet-choice-valid');
-            const tBtn = document.getElementById('bet-choice-trap');
-            if (choice === 'valid') {
-                vBtn.className = 'py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 font-mono text-xs font-extrabold transition';
-                tBtn.className = 'py-2.5 rounded-xl border-2 border-slate-700 bg-slate-950 text-slate-400 font-mono text-xs font-extrabold transition';
-            } else {
-                tBtn.className = 'py-2.5 rounded-xl border-2 border-rose-500 bg-rose-500/20 text-rose-300 font-mono text-xs font-extrabold transition';
-                vBtn.className = 'py-2.5 rounded-xl border-2 border-slate-700 bg-slate-950 text-slate-400 font-mono text-xs font-extrabold transition';
-            }
-        }
-
-        function clientSubmitBet() {
-            playSfx('coin');
-            clientConn.send({
-                type: 'P2_SUBMIT_BET',
-                playerId: clientProfile.playerId,
-                amount: Number(wagerDraft.amount),
-                choice: wagerDraft.choice
-            });
-        }
-
-        // Other Client Action Senders
+        // Client Action Senders
         function clientPressBuzzer() {
             if (!clientConn || !clientConn.open) return;
             playSfx('buzzer');
             clientConn.send({ type: 'P1_BUZZ', playerId: clientProfile.playerId });
+        }
+
+        function setBetChoice(choice) {
+            selectedBetChoice = choice;
+            playSfx('click');
+            const vBtn = document.getElementById('bet-choice-valid');
+            const tBtn = document.getElementById('bet-choice-trap');
+            if (choice === 'valid') {
+                vBtn.className = 'py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 font-mono text-xs font-extrabold';
+                tBtn.className = 'py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-400 font-mono text-xs font-extrabold';
+            } else {
+                tBtn.className = 'py-2.5 rounded-xl border-2 border-rose-500 bg-rose-500/20 text-rose-300 font-mono text-xs font-extrabold';
+                vBtn.className = 'py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-400 font-mono text-xs font-extrabold';
+            }
+        }
+
+        function clientSubmitBet() {
+            const amount = document.getElementById('bet-amount-slider').value;
+            playSfx('coin');
+            clientConn.send({
+                type: 'P2_SUBMIT_BET',
+                playerId: clientProfile.playerId,
+                amount: Number(amount),
+                choice: selectedBetChoice
+            });
         }
 
         function clientSubmitSideQuest() {
@@ -2699,10 +2537,22 @@
             const roomParam = params.get('room');
 
             if (roomParam) {
+                // Automatically boot into Smartphone Client Mode when QR code is scanned!
                 showClientJoinScreen(roomParam.toUpperCase());
             } else {
+                // Check if Host has a saved session
                 const savedHost = localStorage.getItem('heist_host_state');
                 if (savedHost) {
                     try {
                         const parsed = JSON.parse(savedHost);
-                        if (
+                        if (parsed && parsed.roomCode) {
+                            document.getElementById('saved-room-code').textContent = parsed.roomCode;
+                            document.getElementById('resume-host-banner').classList.remove('hidden');
+                        }
+                    } catch (e) {}
+                }
+            }
+        };
+    </script>
+</body>
+</html>
