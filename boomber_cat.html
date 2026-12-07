@@ -274,7 +274,7 @@
     }
 
     /* =========================================
-       LOBBY SCREEN (MOBILE FIXED!)
+       LOBBY SCREEN
        ========================================= */
     .lobby-card {
       background: var(--card-glass);
@@ -320,7 +320,6 @@
       color: var(--gold);
     }
 
-    /* Fixed Mobile Input + Button Stack */
     .join-box {
       display: flex;
       flex-direction: column;
@@ -449,7 +448,7 @@
     }
 
     /* =========================================
-       GAME SCREEN & DRAGGABLE 5-CARD GRID
+       GAME SCREEN & REALISTIC DRAG-AND-DROP
        ========================================= */
     .role-banner {
       width: 100%;
@@ -492,7 +491,7 @@
       gap: 10px;
       width: 100%;
       perspective: 1000px;
-      touch-action: none; /* Enables smooth touch dragging */
+      touch-action: none;
     }
 
     .card-slot:nth-child(4) {
@@ -507,18 +506,60 @@
     .card-slot {
       aspect-ratio: 3 / 4.1;
       position: relative;
-      cursor: pointer;
-      transition: transform 0.25s ease;
+      cursor: grab;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      will-change: transform;
     }
 
+    .card-slot:active {
+      cursor: grabbing;
+    }
+
+    /* Ghost placeholder left in original slot while dragging */
+    .card-slot.dragging-placeholder {
+      opacity: 0.28;
+      transform: scale(0.92);
+    }
+    .card-slot:nth-child(4).dragging-placeholder,
+    .card-slot:nth-child(5).dragging-placeholder {
+      transform: translateX(52%) scale(0.92);
+    }
+
+    /* Target slot magnetic hover highlight */
     .card-slot.drag-over {
-      transform: scale(1.08) !important;
+      transform: scale(1.07) translateY(-4px);
+      z-index: 20;
+    }
+    .card-slot:nth-child(4).drag-over,
+    .card-slot:nth-child(5).drag-over {
+      transform: translateX(52%) scale(1.07) translateY(-4px);
       z-index: 20;
     }
 
-    .card-slot.dragging-source {
-      opacity: 0.55;
-      transform: scale(0.92);
+    .card-slot.drag-over .card-inner {
+      box-shadow: 0 0 0 3px var(--aqua), 0 14px 28px rgba(34, 211, 238, 0.55);
+    }
+
+    /* Floating clone following finger/cursor smoothly */
+    .floating-drag-card {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      margin: 0 !important;
+      transform-origin: center center;
+      will-change: transform, left, top;
+      filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.65));
+      transition: box-shadow 0.15s ease;
+    }
+
+    .floating-drag-card .card-inner {
+      transition: none !important;
+      box-shadow: 0 0 0 3px var(--gold), 0 18px 36px rgba(251, 191, 36, 0.45);
+    }
+
+    /* Smooth FLIP slide animation when cards swap positions */
+    .card-slot.is-swapping {
+      z-index: 30;
     }
 
     .card-inner {
@@ -530,7 +571,8 @@
       border-radius: 16px;
     }
 
-    .card-slot.flipped .card-inner {
+    .card-slot.flipped .card-inner,
+    .floating-drag-card.flipped .card-inner {
       transform: rotateY(180deg);
     }
 
@@ -860,9 +902,7 @@
           wakeLock = await navigator.wakeLock.request('screen');
           document.getElementById('wakeDot').style.background = '#34d399';
         }
-      } catch (e) {
-        // Fallback silently if battery saver blocks wakeLock
-      }
+      } catch (e) {}
     }
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') requestWakeLock();
@@ -911,6 +951,8 @@
 
       return {
         click() { playTone(520, 'sine', 0.08, 0, 0.15); },
+        pickup() { playTone(460, 'sine', 0.07, 0, 0.14); },
+        hoverTick() { playTone(620, 'sine', 0.035, 0, 0.07); },
         bubblePop() {
           playTone(420, 'sine', 0.06, 0, 0.12);
           playTone(680, 'sine', 0.08, 0.04, 0.12);
@@ -979,15 +1021,14 @@
       round: 1,
       myScore: 0,
       peerScore: 0,
-      myRole: 'guesser', // 'dealer' | 'guesser'
-      phase: 'rps',      // 'rps' | 'arranging' | 'guessing' | 'round_over'
+      myRole: 'guesser',
+      phase: 'rps',
       deck: [],
       selectedSwapIdx: null,
       picksMade: 0,
       roundPointsEarned: 0,
       myRps: null,
-      peerRps: null,
-      peerShufflingCount: 0
+      peerRps: null
     };
 
     function showScreen(screenId) {
@@ -1216,7 +1257,6 @@
           deck: state.deck
         });
       } else {
-        // Guesser initializes 5 hidden placeholder cards immediately so screen is never empty/stuck
         state.deck = Array.from({ length: 5 }, () => ({ type: 'fish', revealed: false }));
       }
       renderGame();
@@ -1237,7 +1277,6 @@
           break;
 
         case 'DECK_INIT':
-          // Received by Guesser
           state.round = msg.round;
           state.myRole = 'guesser';
           state.phase = 'arranging';
@@ -1249,7 +1288,6 @@
           break;
 
         case 'LIVE_SWAP_ANIM':
-          // Guesser sees Dealer actively shuffling cards in real-time!
           if (state.myRole === 'guesser' && state.phase === 'arranging') {
             AudioEngine.bubblePop();
             animatePeerShuffle(msg.fromIdx, msg.toIdx);
@@ -1276,35 +1314,105 @@
 
     function animatePeerShuffle(idxA, idxB) {
       const slots = document.querySelectorAll('.card-slot');
-      if (slots[idxA]) {
-        slots[idxA].classList.remove('shuffling-anim');
-        void slots[idxA].offsetWidth;
-        slots[idxA].classList.add('shuffling-anim');
+      const slotA = slots[idxA];
+      const slotB = slots[idxB];
+
+      if (slotA && slotB) {
+        const rectA = slotA.getBoundingClientRect();
+        const rectB = slotB.getBoundingClientRect();
+        const dx = rectB.left - rectA.left;
+        const dy = rectB.top - rectA.top;
+
+        slotA.style.transition = 'none';
+        slotB.style.transition = 'none';
+        slotA.style.transform = `translate(${dx}px, ${dy}px) scale(1.05)`;
+        slotB.style.transform = `translate(${-dx}px, ${-dy}px) scale(1.05)`;
+        slotA.classList.add('is-swapping');
+        slotB.classList.add('is-swapping');
+
+        void slotA.offsetWidth;
+
+        slotA.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+        slotB.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+        slotA.style.transform = '';
+        slotB.style.transform = '';
+
+        setTimeout(() => {
+          slotA.classList.remove('is-swapping');
+          slotB.classList.remove('is-swapping');
+          slotA.style.transition = '';
+          slotB.style.transition = '';
+        }, 380);
       }
-      if (slots[idxB]) {
-        slots[idxB].classList.remove('shuffling-anim');
-        void slots[idxB].offsetWidth;
-        slots[idxB].classList.add('shuffling-anim');
-      }
+
       document.getElementById('statusToast').textContent =
         `👀 Lawan menukar posisi Kartu #${idxA + 1} ↔ #${idxB + 1}!`;
     }
 
     function swapDealerCards(fromIdx, toIdx) {
       if (fromIdx === toIdx) return;
+
+      // Capture old screen positions BEFORE DOM re-render (FLIP First)
+      const oldSlots = document.querySelectorAll('.card-slot');
+      const rectFrom = oldSlots[fromIdx] ? oldSlots[fromIdx].getBoundingClientRect() : null;
+      const rectTo = oldSlots[toIdx] ? oldSlots[toIdx].getBoundingClientRect() : null;
+
       AudioEngine.swap();
       const temp = state.deck[fromIdx];
       state.deck[fromIdx] = state.deck[toIdx];
       state.deck[toIdx] = temp;
       state.selectedSwapIdx = null;
 
-      // Broadcast live shuffle animation to opponent!
       sendData({ type: 'LIVE_SWAP_ANIM', fromIdx, toIdx });
       renderGame();
+
+      // Animate smoothly from old coordinates to new coordinates (FLIP Invert & Play)
+      if (rectFrom && rectTo) {
+        const newSlots = document.querySelectorAll('.card-slot');
+        const newSlotA = newSlots[fromIdx]; // now holds card that was at toIdx
+        const newSlotB = newSlots[toIdx];   // now holds card that was at fromIdx
+
+        if (newSlotA && newSlotB) {
+          const newRectA = newSlotA.getBoundingClientRect();
+          const newRectB = newSlotB.getBoundingClientRect();
+
+          // Offset for bottom row cards (index 3 & 4) that use translateX(52%)
+          const baseOffsetA = (fromIdx === 3 || fromIdx === 4) ? newRectA.width * 0.52 : 0;
+          const baseOffsetB = (toIdx === 3 || toIdx === 4) ? newRectB.width * 0.52 : 0;
+
+          const invAx = (rectTo.left - newRectA.left) + baseOffsetA;
+          const invAy = rectTo.top - newRectA.top;
+
+          const invBx = (rectFrom.left - newRectB.left) + baseOffsetB;
+          const invBy = rectFrom.top - newRectB.top;
+
+          newSlotA.style.transition = 'none';
+          newSlotB.style.transition = 'none';
+          newSlotA.style.transform = `translate(${invAx}px, ${invAy}px)`;
+          newSlotB.style.transform = `translate(${invBx}px, ${invBy}px)`;
+          newSlotA.classList.add('is-swapping');
+          newSlotB.classList.add('is-swapping');
+
+          void newSlotA.offsetWidth;
+
+          newSlotA.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
+          newSlotB.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
+          newSlotA.style.transform = baseOffsetA ? `translateX(52%)` : '';
+          newSlotB.style.transform = baseOffsetB ? `translateX(52%)` : '';
+
+          setTimeout(() => {
+            newSlotA.classList.remove('is-swapping');
+            newSlotB.classList.remove('is-swapping');
+            newSlotA.style.transition = '';
+            newSlotB.style.transition = '';
+            newSlotA.style.transform = '';
+            newSlotB.style.transform = '';
+          }, 360);
+        }
+      }
     }
 
     function onCardClick(index) {
-      // DEALER: Tap-to-swap fallback alongside drag-and-drop
       if (state.myRole === 'dealer' && state.phase === 'arranging') {
         if (state.selectedSwapIdx === null) {
           AudioEngine.click();
@@ -1320,7 +1428,6 @@
         return;
       }
 
-      // GUESSER: Picking closed cards
       if (state.myRole === 'guesser' && state.phase === 'guessing') {
         if (state.deck[index].revealed || state.picksMade >= 2) return;
         sendData({ type: 'CARD_PICKED', index });
@@ -1413,47 +1520,159 @@
     }
 
     /* =========================================
-       6. TOUCH & MOUSE DRAG-AND-DROP FOR DEALER
+       6. ULTRA-SMOOTH PHYSICAL DRAG-AND-DROP
        ========================================= */
-    let dragSourceIdx = null;
-    let dragTargetIdx = null;
+    let activeDrag = null;
+
+    function cleanupActiveDrag() {
+      if (!activeDrag) return;
+      if (activeDrag.rafId) cancelAnimationFrame(activeDrag.rafId);
+      if (activeDrag.ghostEl && activeDrag.ghostEl.parentNode) {
+        activeDrag.ghostEl.parentNode.removeChild(activeDrag.ghostEl);
+      }
+      document.querySelectorAll('.card-slot').forEach(s => {
+        s.classList.remove('dragging-placeholder', 'drag-over');
+      });
+      activeDrag = null;
+    }
 
     function attachDragEvents(slot, idx) {
       if (state.myRole !== 'dealer' || state.phase !== 'arranging') return;
 
       slot.addEventListener('pointerdown', (e) => {
-        dragSourceIdx = idx;
-        dragTargetIdx = null;
-        slot.classList.add('dragging-source');
+        if (e.button !== undefined && e.button !== 0) return;
+        cleanupActiveDrag();
+
+        const rect = slot.getBoundingClientRect();
+        activeDrag = {
+          sourceIdx: idx,
+          targetIdx: null,
+          startX: e.clientX,
+          startY: e.clientY,
+          currentX: e.clientX,
+          currentY: e.clientY,
+          offsetX: e.clientX - rect.left,
+          offsetY: e.clientY - rect.top,
+          width: rect.width,
+          height: rect.height,
+          isDragging: false,
+          ghostEl: null,
+          rafId: null,
+          prevX: e.clientX
+        };
+
+        slot.setPointerCapture(e.pointerId);
       });
 
       slot.addEventListener('pointermove', (e) => {
-        if (dragSourceIdx === null) return;
-        const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
-        const targetSlot = elemBelow ? elemBelow.closest('.card-slot') : null;
+        if (!activeDrag || activeDrag.sourceIdx !== idx) return;
 
-        document.querySelectorAll('.card-slot').forEach(s => s.classList.remove('drag-over'));
-        if (targetSlot) {
-          const tIdx = Number(targetSlot.dataset.index);
-          if (!isNaN(tIdx) && tIdx !== dragSourceIdx) {
-            dragTargetIdx = tIdx;
-            targetSlot.classList.add('drag-over');
-          } else {
-            dragTargetIdx = null;
+        activeDrag.currentX = e.clientX;
+        activeDrag.currentY = e.clientY;
+
+        const dist = Math.hypot(e.clientX - activeDrag.startX, e.clientY - activeDrag.startY);
+
+        // Start floating ghost card once finger moves > 8px (prevents accidental drag on tap)
+        if (!activeDrag.isDragging && dist > 8) {
+          activeDrag.isDragging = true;
+          state.selectedSwapIdx = null;
+          AudioEngine.pickup();
+          if (navigator.vibrate) navigator.vibrate(15);
+
+          const ghost = slot.cloneNode(true);
+          ghost.classList.remove('selected-swap');
+          ghost.classList.add('floating-drag-card', 'flipped');
+          ghost.style.width = activeDrag.width + 'px';
+          ghost.style.height = activeDrag.height + 'px';
+          ghost.style.left = (activeDrag.currentX - activeDrag.offsetX) + 'px';
+          ghost.style.top = (activeDrag.currentY - activeDrag.offsetY) + 'px';
+          ghost.style.transform = 'scale(1.1) rotate(0deg)';
+          document.body.appendChild(ghost);
+
+          activeDrag.ghostEl = ghost;
+          slot.classList.add('dragging-placeholder');
+
+          // 60fps smooth render loop with natural momentum tilt
+          const updateGhostPosition = () => {
+            if (!activeDrag || !activeDrag.isDragging || !activeDrag.ghostEl) return;
+            const x = activeDrag.currentX - activeDrag.offsetX;
+            const y = activeDrag.currentY - activeDrag.offsetY;
+            const vx = activeDrag.currentX - activeDrag.prevX;
+            activeDrag.prevX = activeDrag.currentX;
+
+            // Subtle physical tilt based on horizontal drag velocity
+            const tilt = Math.max(-14, Math.min(14, vx * 0.65));
+            activeDrag.ghostEl.style.left = x + 'px';
+            activeDrag.ghostEl.style.top = y + 'px';
+            activeDrag.ghostEl.style.transform = `scale(1.1) rotate(${tilt}deg)`;
+
+            activeDrag.rafId = requestAnimationFrame(updateGhostPosition);
+          };
+          activeDrag.rafId = requestAnimationFrame(updateGhostPosition);
+        }
+
+        if (activeDrag.isDragging) {
+          // Detect card slot underneath finger/cursor
+          const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
+          const targetSlot = elemBelow ? elemBelow.closest('.card-slot') : null;
+
+          let newTargetIdx = null;
+          if (targetSlot) {
+            const tIdx = Number(targetSlot.dataset.index);
+            if (!isNaN(tIdx) && tIdx !== activeDrag.sourceIdx) {
+              newTargetIdx = tIdx;
+            }
+          }
+
+          if (newTargetIdx !== activeDrag.targetIdx) {
+            document.querySelectorAll('.card-slot').forEach(s => s.classList.remove('drag-over'));
+            activeDrag.targetIdx = newTargetIdx;
+            if (newTargetIdx !== null) {
+              targetSlot.classList.add('drag-over');
+              AudioEngine.hoverTick();
+              if (navigator.vibrate) navigator.vibrate(8);
+            }
           }
         }
       });
 
-      slot.addEventListener('pointerup', () => {
-        document.querySelectorAll('.card-slot').forEach(s => {
-          s.classList.remove('dragging-source', 'drag-over');
-        });
-        if (dragSourceIdx !== null && dragTargetIdx !== null && dragSourceIdx !== dragTargetIdx) {
-          swapDealerCards(dragSourceIdx, dragTargetIdx);
+      const finishPointer = (e) => {
+        if (!activeDrag || activeDrag.sourceIdx !== idx) return;
+        const wasDragging = activeDrag.isDragging;
+        const src = activeDrag.sourceIdx;
+        const dst = activeDrag.targetIdx;
+
+        if (!wasDragging) {
+          cleanupActiveDrag();
+          onCardClick(idx);
+          return;
         }
-        dragSourceIdx = null;
-        dragTargetIdx = null;
-      });
+
+        if (dst !== null && src !== dst) {
+          cleanupActiveDrag();
+          swapDealerCards(src, dst);
+        } else {
+          // Smooth snap-back animation to original slot if dropped outside
+          const ghost = activeDrag.ghostEl;
+          const origRect = slot.getBoundingClientRect();
+          if (activeDrag.rafId) cancelAnimationFrame(activeDrag.rafId);
+
+          if (ghost) {
+            ghost.style.transition = 'left 0.24s cubic-bezier(0.22, 1, 0.36, 1), top 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s ease';
+            ghost.style.left = origRect.left + 'px';
+            ghost.style.top = origRect.top + 'px';
+            ghost.style.transform = 'scale(1) rotate(0deg)';
+            setTimeout(() => {
+              cleanupActiveDrag();
+            }, 240);
+          } else {
+            cleanupActiveDrag();
+          }
+        }
+      };
+
+      slot.addEventListener('pointerup', finishPointer);
+      slot.addEventListener('pointercancel', cleanupActiveDrag);
     }
 
     /* =========================================
@@ -1528,15 +1747,17 @@
         slot.className = 'card-slot';
         slot.dataset.index = idx;
 
-        // Strictly closed for Guesser unless revealed!
         const shouldShowFront = (state.myRole === 'dealer') || Boolean(card.revealed);
 
         if (shouldShowFront) slot.classList.add('flipped');
         if (state.selectedSwapIdx === idx) slot.classList.add('selected-swap');
         if (card.revealed && state.phase !== 'arranging') slot.classList.add('revealed-highlight');
 
-        slot.onclick = () => onCardClick(idx);
-        attachDragEvents(slot, idx);
+        if (state.myRole === 'dealer' && state.phase === 'arranging') {
+          attachDragEvents(slot, idx);
+        } else {
+          slot.onclick = () => onCardClick(idx);
+        }
 
         const dragBadge = (state.myRole === 'dealer' && state.phase === 'arranging')
           ? '<span class="drag-hint-icon">✥</span>'
