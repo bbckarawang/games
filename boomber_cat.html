@@ -195,6 +195,45 @@
       text-shadow: 0 2px 10px rgba(34, 211, 238, 0.3);
     }
 
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-exit-top {
+      background: rgba(251, 113, 133, 0.18);
+      border: 1.5px solid rgba(251, 113, 133, 0.55);
+      color: var(--coral);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .btn-exit-top:active {
+      transform: scale(0.94);
+      background: rgba(251, 113, 133, 0.32);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #fb7185, #e11d48);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.35);
+    }
+
+    .modal-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
     .status-pill {
       display: flex;
       align-items: center;
@@ -757,9 +796,14 @@
   <header>
     <div class="top-bar">
       <div class="title">🐱 Kucing & Bom 🌊</div>
-      <div class="status-pill">
-        <span class="wake-dot" id="wakeDot"></span>
-        <span id="roundBadge">Lobi</span>
+      <div class="top-actions">
+        <div class="status-pill">
+          <span class="wake-dot" id="wakeDot"></span>
+          <span id="roundBadge">Lobi</span>
+        </div>
+        <button class="btn-exit-top" id="btnExitRoom" onclick="promptExitRoom()" title="Keluar & Bersihkan Room">
+          Keluar ✕
+        </button>
       </div>
     </div>
     <div class="scoreboard" id="scoreboard" style="display: none;">
@@ -788,7 +832,10 @@
       <div id="hostWaitingArea" style="display: none; margin-top: 12px;">
         <p style="margin-bottom: 4px; font-size: 0.8rem;">Ketik kode ini di HP kedua:</p>
         <div class="room-code-display" id="displayRoomCode">----</div>
-        <p style="font-size: 0.78rem; color: var(--aqua); margin-bottom: 0;">Menunggu kapal lawan merapat...</p>
+        <p style="font-size: 0.78rem; color: var(--aqua); margin-bottom: 10px;">Menunggu kapal lawan merapat...</p>
+        <button class="btn btn-danger" style="padding: 10px 14px; font-size: 0.86rem;" onclick="exitAndCleanRoom()">
+          Batalkan & Hapus Room ✕
+        </button>
       </div>
 
       <div class="divider">ATAU GABUNG ROOM</div>
@@ -870,9 +917,22 @@
       <div class="modal-emoji">🌊</div>
       <div class="modal-title" style="color: var(--coral);">Lawan Keluar!</div>
       <div class="modal-desc" id="disconnectDesc">Koneksi dengan HP lawan terputus atau lawan menutup browser.</div>
-      <button class="btn btn-aqua" onclick="location.reload()">
+      <button class="btn btn-aqua" onclick="exitAndCleanRoom()">
         Kembali ke Lobi ⚓
       </button>
+    </div>
+  </div>
+
+  <!-- EXIT ROOM CONFIRMATION MODAL -->
+  <div class="modal-overlay" id="exitConfirmModal">
+    <div class="modal-box" style="border-color: var(--coral);">
+      <div class="modal-emoji">🚪</div>
+      <div class="modal-title" style="color: var(--coral);">Keluar dari Room?</div>
+      <div class="modal-desc">Room akan dihapus, skor di-reset, dan koneksi dengan lawan akan diputus.</div>
+      <div class="modal-btn-row">
+        <button class="btn btn-aqua" onclick="closeExitConfirm()">Batal</button>
+        <button class="btn btn-danger" onclick="exitAndCleanRoom()">Ya, Keluar</button>
+      </div>
     </div>
   </div>
 
@@ -1031,6 +1091,78 @@
       peerRps: null
     };
 
+    function promptExitRoom() {
+      AudioEngine.click();
+      document.getElementById('exitConfirmModal').classList.add('active');
+    }
+
+    function closeExitConfirm() {
+      AudioEngine.click();
+      document.getElementById('exitConfirmModal').classList.remove('active');
+    }
+
+    function exitAndCleanRoom() {
+      AudioEngine.click();
+      disconnectHandled = true;
+      clearInterval(heartbeatInterval);
+      cleanupActiveDrag();
+
+      // Notify opponent before closing connection & destroying PeerJS room ID
+      try {
+        if (conn && conn.open) {
+          conn.send({ type: 'PEER_LEFT' });
+        }
+      } catch (e) {}
+
+      setTimeout(() => {
+        try {
+          if (conn) {
+            conn.close();
+            conn = null;
+          }
+          if (peer) {
+            peer.disconnect();
+            peer.destroy();
+            peer = null;
+          }
+        } catch (e) {}
+
+        // Reset all game state back to clean Lobby
+        isHost = false;
+        disconnectHandled = false;
+        state = {
+          round: 1,
+          myScore: 0,
+          peerScore: 0,
+          myRole: 'guesser',
+          phase: 'rps',
+          deck: [],
+          selectedSwapIdx: null,
+          picksMade: 0,
+          roundPointsEarned: 0,
+          myRps: null,
+          peerRps: null
+        };
+
+        // Reset UI elements
+        document.getElementById('exitConfirmModal').classList.remove('active');
+        document.getElementById('disconnectModal').classList.remove('active');
+        document.getElementById('roundModal').classList.remove('active');
+        document.getElementById('scoreboard').style.display = 'none';
+        document.getElementById('btnExitRoom').style.display = 'none';
+        document.getElementById('hostWaitingArea').style.display = 'none';
+        document.getElementById('displayRoomCode').textContent = '----';
+        document.getElementById('inputRoomCode').value = '';
+        document.getElementById('btnCreateRoom').disabled = false;
+        document.getElementById('btnJoinRoom').disabled = false;
+        document.getElementById('roundBadge').textContent = 'Lobi';
+        document.getElementById('cardsGrid').innerHTML = '';
+
+        showScreen('lobbyScreen');
+        showToast('Room dibersihkan & kembali ke Lobi ⚓');
+      }, 120);
+    }
+
     function showScreen(screenId) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(screenId).classList.add('active');
@@ -1064,6 +1196,7 @@
         isHost = true;
         document.getElementById('hostWaitingArea').style.display = 'block';
         document.getElementById('displayRoomCode').textContent = code;
+        document.getElementById('btnExitRoom').style.display = 'inline-flex';
         showToast('Room dibuat! Bagikan kode ' + code);
       });
 
@@ -1109,6 +1242,7 @@
         AudioEngine.lock();
         showToast('Terhubung! Mulai Suit Penentu Giliran ⚔️');
         startHeartbeat();
+        document.getElementById('btnExitRoom').style.display = 'inline-flex';
         enterRpsPhase();
       });
 
