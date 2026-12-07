@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kucing & Bom - Samudra Bluff Card</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --ocean-deep: #041c2c;
+      --ocean-mid: #083344;
+      --ocean-surface: #0e4d64;
+      --card-glass: rgba(12, 45, 68, 0.82);
+      --gold: #fbbf24;
+      --gold-dark: #d97706;
+      --aqua: #22d3ee;
+      --coral: #fb7185;
+      --seaweed: #34d399;
+      --text: #f0f9ff;
+      --text-muted: #93c5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      min-height: 100dvh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #06283d 0%, #041c2c 55%, #021019 100%);
+      color: var(--text);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      position: relative;
+    }
+
+    /* =========================================
+       OCEAN BACKGROUND ANIMATIONS (BUBBLES & WAVES)
+       ========================================= */
+    .ocean-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -40px;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.45), rgba(34, 211, 238, 0.1));
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 50%;
+      animation: riseBubble linear infinite;
+    }
+
+    @keyframes riseBubble {
+      0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
+      20% { opacity: 0.7; }
+      50% { transform: translateY(-45vh) translateX(14px) scale(1); }
+      80% { opacity: 0.5; }
+      100% { transform: translateY(-105vh) translateX(-10px) scale(1.1); opacity: 0; }
+    }
+
+    .ocean-waves {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 200%;
+      height: 75px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z' fill='rgba(14, 77, 100, 0.35)'/%3E%3C/svg%3E") repeat-x;
+      background-size: 50% 100%;
+      animation: waveMove 14s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes waveMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* =========================================
+       FUN KEYFRAME ANIMATIONS
+       ========================================= */
+    @keyframes shakeBomb {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-12px, -8px) rotate(-2.5deg); }
+      30% { transform: translate(12px, 6px) rotate(2.5deg); }
+      45% { transform: translate(-10px, 8px) rotate(-1.5deg); }
+      60% { transform: translate(10px, -6px) rotate(1.5deg); }
+      75% { transform: translate(-5px, 4px) rotate(0deg); }
+    }
+
+    .shake-screen {
+      animation: shakeBomb 0.55s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes peerShuffleWiggle {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-7deg) scale(1.06) translateY(-6px); }
+      50% { transform: rotate(7deg) scale(1.06) translateY(-6px); }
+      75% { transform: rotate(-4deg) scale(1.03); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .shuffling-anim {
+      animation: peerShuffleWiggle 0.45s ease-in-out;
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 14px rgba(251, 191, 36, 0.35); }
+      50% { box-shadow: 0 0 26px rgba(251, 191, 36, 0.8); }
+    }
+
+    /* =========================================
+       CUSTOM TOAST NOTIFICATION (NON-NATIVE)
+       ========================================= */
+    .custom-toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      background: rgba(8, 51, 68, 0.95);
+      border: 1.5px solid var(--aqua);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      z-index: 999;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-width: 90vw;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .custom-toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .custom-toast.error {
+      border-color: var(--coral);
+      background: rgba(76, 5, 25, 0.95);
+    }
+
+    /* =========================================
+       HEADER & SCOREBOARD
+       ========================================= */
+    header {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-shadow: 0 2px 10px rgba(34, 211, 238, 0.3);
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(14, 77, 100, 0.7);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--aqua);
+    }
+
+    .wake-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--seaweed);
+      box-shadow: 0 0 6px var(--seaweed);
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--card-glass);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 8px 10px;
+      border-radius: 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .score-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 5px;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .score-box.active-turn {
+      background: rgba(34, 211, 238, 0.16);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+    }
+
+    .score-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .score-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    /* =========================================
+       SCREENS
+       ========================================= */
+    .screen {
+      width: 100%;
+      max-width: 440px;
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 5;
+      animation: popIn 0.3s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* =========================================
+       LOBBY SCREEN (MOBILE FIXED!)
+       ========================================= */
+    .lobby-card {
+      background: var(--card-glass);
+      border: 1.5px solid rgba(34, 211, 238, 0.25);
+      border-radius: 24px;
+      padding: 20px 18px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+    }
+
+    .lobby-icon {
+      font-size: 2.6rem;
+      margin-bottom: 6px;
+      display: inline-block;
+      animation: floatBob 2.5s ease-in-out infinite;
+    }
+
+    .lobby-card h2 {
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .lobby-card p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .room-code-display {
+      background: rgba(2, 16, 25, 0.85);
+      border: 2px dashed var(--gold);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 10px 0;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: var(--gold);
+    }
+
+    /* Fixed Mobile Input + Button Stack */
+    .join-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      min-width: 0;
+      background: rgba(2, 16, 25, 0.85);
+      border: 2px solid rgba(34, 211, 238, 0.35);
+      border-radius: 14px;
+      padding: 13px 10px;
+      color: var(--text);
+      font-size: 1.2rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--aqua);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.3);
+    }
+
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #041c2c;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-aqua {
+      background: linear-gradient(135deg, #22d3ee, #0284c7);
+      color: #021019;
+      box-shadow: 0 6px 16px rgba(34, 211, 238, 0.3);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin: 14px 0;
+    }
+
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(34, 211, 238, 0.2);
+    }
+
+    /* =========================================
+       RPS (SUIT ASIMETRIS) SCREEN
+       ========================================= */
+    .rps-choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      margin: 12px 0;
+    }
+
+    .rps-btn {
+      background: rgba(14, 77, 100, 0.6);
+      border: 2px solid rgba(34, 211, 238, 0.3);
+      border-radius: 18px;
+      padding: 16px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .rps-btn span.emoji {
+      font-size: 2.3rem;
+    }
+
+    .rps-btn.selected {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: var(--gold);
+      transform: translateY(-6px) scale(1.04);
+      box-shadow: 0 10px 20px rgba(251, 191, 36, 0.25);
+    }
+
+    .rps-arena-status {
+      background: rgba(2, 16, 25, 0.7);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--aqua);
+      margin-top: 8px;
+    }
+
+    /* =========================================
+       GAME SCREEN & DRAGGABLE 5-CARD GRID
+       ========================================= */
+    .role-banner {
+      width: 100%;
+      background: var(--card-glass);
+      border-radius: 16px;
+      padding: 11px 14px;
+      text-align: center;
+      border-left: 5px solid var(--gold);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(8px);
+    }
+
+    .role-banner.guesser-mode {
+      border-left-color: var(--aqua);
+    }
+
+    .role-title {
+      font-size: 0.98rem;
+      font-weight: 900;
+      margin-bottom: 3px;
+    }
+
+    .role-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .status-toast {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--gold);
+      min-height: 22px;
+      text-align: center;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      perspective: 1000px;
+      touch-action: none; /* Enables smooth touch dragging */
+    }
+
+    .card-slot:nth-child(4) {
+      grid-column: 1 / 2;
+      transform: translateX(52%);
+    }
+    .card-slot:nth-child(5) {
+      grid-column: 2 / 3;
+      transform: translateX(52%);
+    }
+
+    .card-slot {
+      aspect-ratio: 3 / 4.1;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .card-slot.drag-over {
+      transform: scale(1.08) !important;
+      z-index: 20;
+    }
+
+    .card-slot.dragging-source {
+      opacity: 0.55;
+      transform: scale(0.92);
+    }
+
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s;
+      border-radius: 16px;
+    }
+
+    .card-slot.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-slot.selected-swap .card-inner {
+      box-shadow: 0 0 0 3.5px var(--gold), 0 10px 22px rgba(251, 191, 36, 0.55);
+      transform: translateY(-7px) rotateY(180deg);
+    }
+
+    .card-slot.revealed-highlight .card-inner {
+      box-shadow: 0 0 0 3.5px var(--aqua), 0 10px 22px rgba(34, 211, 238, 0.5);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Ocean Card Back (Hidden) */
+    .card-back {
+      background: radial-gradient(circle at center, #0e4d64, #041c2c);
+      border: 2px solid rgba(34, 211, 238, 0.45);
+    }
+
+    .card-back::after {
+      content: "🐚";
+      font-size: 2rem;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(2, 16, 25, 0.45);
+      border: 1.5px dashed rgba(34, 211, 238, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatBob 3s ease-in-out infinite;
+    }
+
+    .card-number-tag {
+      position: absolute;
+      top: 7px;
+      left: 9px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .drag-hint-icon {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      font-size: 0.72rem;
+      opacity: 0.65;
+    }
+
+    /* Ocean Card Front (Revealed) */
+    .card-front {
+      transform: rotateY(180deg);
+      text-align: center;
+    }
+
+    .card-front.type-fish {
+      background: linear-gradient(160deg, #065f46, #042f2e);
+      border-color: var(--seaweed);
+    }
+
+    .card-front.type-cat {
+      background: linear-gradient(160deg, #92400e, #451a03);
+      border-color: var(--gold);
+      animation: pulseGold 2s infinite;
+    }
+
+    .card-front.type-bomb {
+      background: linear-gradient(160deg, #881337, #310815);
+      border-color: var(--coral);
+    }
+
+    .card-emoji {
+      font-size: 2.35rem;
+      margin-bottom: 4px;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.45));
+    }
+
+    .card-name {
+      font-size: 0.76rem;
+      font-weight: 900;
+    }
+
+    .card-pts {
+      font-size: 0.68rem;
+      font-weight: 800;
+      margin-top: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(2, 16, 25, 0.65);
+      border: 1px solid rgba(34, 211, 238, 0.15);
+      padding: 7px 12px;
+      border-radius: 999px;
+    }
+
+    /* =========================================
+       CUSTOM MODALS (SUMMARY & DISCONNECT)
+       ========================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 16, 25, 0.85);
+      backdrop-filter: blur(7px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      animation: popIn 0.25s ease;
+    }
+
+    .modal-box {
+      background: var(--ocean-mid);
+      border: 1.5px solid rgba(34, 211, 238, 0.35);
+      border-radius: 24px;
+      padding: 22px 18px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-emoji {
+      font-size: 3.2rem;
+      margin-bottom: 8px;
+      display: inline-block;
+      animation: floatBob 2s infinite;
+    }
+
+    .modal-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .modal-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- OCEAN ANIMATED BACKGROUND -->
+  <div class="ocean-bg" id="oceanBg"></div>
+  <div class="ocean-waves"></div>
+
+  <!-- CUSTOM TOAST -->
+  <div class="custom-toast" id="customToast">Pesan notifikasi</div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="top-bar">
+      <div class="title">🐱 Kucing & Bom 🌊</div>
+      <div class="status-pill">
+        <span class="wake-dot" id="wakeDot"></span>
+        <span id="roundBadge">Lobi</span>
+      </div>
+    </div>
+    <div class="scoreboard" id="scoreboard" style="display: none;">
+      <div class="score-box" id="scoreBoxMe">
+        <span class="score-label" id="labelMe">Kamu</span>
+        <span class="score-val" id="scoreMe">0</span>
+      </div>
+      <div class="score-box" id="scoreBoxPeer">
+        <span class="score-label" id="labelPeer">Lawan</span>
+        <span class="score-val" id="scorePeer">0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. LOBBY SCREEN -->
+  <section class="screen active" id="lobbyScreen">
+    <div class="lobby-card">
+      <div class="lobby-icon">⚓</div>
+      <h2>Petualangan 2 HP</h2>
+      <p>Satu layar menyusun jebakan ranjau & kucing emas, layar lainnya menebak dari balik kerang tertutup!</p>
+
+      <button class="btn" id="btnCreateRoom" onclick="createRoom()">
+        Buat Room Baru 🚢
+      </button>
+
+      <div id="hostWaitingArea" style="display: none; margin-top: 12px;">
+        <p style="margin-bottom: 4px; font-size: 0.8rem;">Ketik kode ini di HP kedua:</p>
+        <div class="room-code-display" id="displayRoomCode">----</div>
+        <p style="font-size: 0.78rem; color: var(--aqua); margin-bottom: 0;">Menunggu kapal lawan merapat...</p>
+      </div>
+
+      <div class="divider">ATAU GABUNG ROOM</div>
+
+      <div class="join-box">
+        <input type="text" id="inputRoomCode" maxlength="4" placeholder="KODE" />
+        <button class="btn btn-aqua" id="btnJoinRoom" onclick="joinRoom()">
+          Gabung Sekarang 🧭
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ASYMMETRIC RPS (SUIT PENENTU GILIRAN) SCREEN -->
+  <section class="screen" id="rpsScreen">
+    <div class="lobby-card">
+      <div class="lobby-icon">⚔️</div>
+      <h2>Suit Penentu Giliran</h2>
+      <p>Pilihanmu rahasia! Pemenang suit langsung menjadi <b>Penata Kartu Pertama</b> (melihat semua kartu terbuka).</p>
+
+      <div class="rps-choices">
+        <button class="rps-btn" id="rps-rock" onclick="pickRps('rock')">
+          <span class="emoji">✊</span>
+          <span>Batu</span>
+        </button>
+        <button class="rps-btn" id="rps-scissors" onclick="pickRps('scissors')">
+          <span class="emoji">✌️</span>
+          <span>Gunting</span>
+        </button>
+        <button class="rps-btn" id="rps-paper" onclick="pickRps('paper')">
+          <span class="emoji">✋</span>
+          <span>Kertas</span>
+        </button>
+      </div>
+
+      <div class="rps-arena-status" id="rpsStatusText">
+        Pilih senjatamu sekarang!
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. MAIN GAME SCREEN -->
+  <section class="screen" id="gameScreen">
+    <div class="role-banner" id="roleBanner">
+      <div class="role-title" id="roleTitle">Memuat...</div>
+      <div class="role-desc" id="roleDesc">Menyiapkan kartu samudra</div>
+    </div>
+
+    <div class="status-toast" id="statusToast"></div>
+
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <div class="legend">
+      <span>🐟 Ikan (+1)</span>
+      <span>👑 Kucing Emas (+2)</span>
+      <span>💣 Ranjau (-2)</span>
+    </div>
+
+    <button class="btn" id="btnLockDeck" onclick="lockDeck()" style="display: none;">
+      Kunci Susunan Kartu 🔒
+    </button>
+  </section>
+
+  <!-- ROUND SUMMARY MODAL -->
+  <div class="modal-overlay" id="roundModal">
+    <div class="modal-box">
+      <div class="modal-emoji" id="modalEmoji">🎉</div>
+      <div class="modal-title" id="modalTitle">Ronde Selesai!</div>
+      <div class="modal-desc" id="modalDesc">Poin telah ditambahkan.</div>
+      <button class="btn" id="btnNextRound" onclick="requestNextRound()">
+        Lanjut & Tukar Peran 🔄
+      </button>
+    </div>
+  </div>
+
+  <!-- DISCONNECT MODAL (CUSTOM NON-NATIVE) -->
+  <div class="modal-overlay" id="disconnectModal">
+    <div class="modal-box" style="border-color: var(--coral);">
+      <div class="modal-emoji">🌊</div>
+      <div class="modal-title" style="color: var(--coral);">Lawan Keluar!</div>
+      <div class="modal-desc" id="disconnectDesc">Koneksi dengan HP lawan terputus atau lawan menutup browser.</div>
+      <button class="btn btn-aqua" onclick="location.reload()">
+        Kembali ke Lobi ⚓
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================
+       0. OCEAN BUBBLES & SCREEN WAKE LOCK
+       ========================================= */
+    (function spawnBubbles() {
+      const bg = document.getElementById('oceanBg');
+      for (let i = 0; i < 16; i++) {
+        const b = document.createElement('div');
+        b.className = 'bubble';
+        const size = Math.random() * 16 + 6;
+        b.style.width = size + 'px';
+        b.style.height = size + 'px';
+        b.style.left = Math.random() * 100 + '%';
+        b.style.animationDuration = (Math.random() * 7 + 6) + 's';
+        b.style.animationDelay = (Math.random() * 6) + 's';
+        bg.appendChild(b);
+      }
+    })();
+
+    let wakeLock = null;
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          document.getElementById('wakeDot').style.background = '#34d399';
+        }
+      } catch (e) {
+        // Fallback silently if battery saver blocks wakeLock
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') requestWakeLock();
+    });
+    document.addEventListener('pointerdown', () => {
+      if (!wakeLock) requestWakeLock();
+    }, { once: true });
+
+    /* =========================================
+       1. CUSTOM TOAST HELPER (NO NATIVE ALERT)
+       ========================================= */
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('customToast');
+      el.textContent = msg;
+      el.className = 'custom-toast show' + (isError ? ' error' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 3000);
+    }
+
+    /* =========================================
+       2. SOUND EFFECTS ENGINE (WEB AUDIO API)
+       ========================================= */
+    const AudioEngine = (() => {
+      let ctx = null;
+      function init() {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') ctx.resume();
+      }
+
+      function playTone(freq, type, duration, delay = 0, vol = 0.2) {
+        init();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      }
+
+      return {
+        click() { playTone(520, 'sine', 0.08, 0, 0.15); },
+        bubblePop() {
+          playTone(420, 'sine', 0.06, 0, 0.12);
+          playTone(680, 'sine', 0.08, 0.04, 0.12);
+        },
+        swap() {
+          playTone(360, 'triangle', 0.09, 0, 0.16);
+          playTone(540, 'triangle', 0.11, 0.07, 0.16);
+        },
+        lock() {
+          playTone(440, 'sine', 0.12, 0, 0.2);
+          playTone(660, 'sine', 0.18, 0.1, 0.22);
+        },
+        flip() {
+          playTone(310, 'sine', 0.09, 0, 0.15);
+          playTone(490, 'sine', 0.12, 0.05, 0.15);
+        },
+        fish() {
+          playTone(587.33, 'triangle', 0.14, 0, 0.22);
+          playTone(880, 'triangle', 0.22, 0.1, 0.22);
+        },
+        cat() {
+          playTone(523.25, 'sine', 0.15, 0, 0.25);
+          playTone(659.25, 'sine', 0.15, 0.1, 0.25);
+          playTone(783.99, 'sine', 0.15, 0.2, 0.25);
+          playTone(1046.5, 'triangle', 0.4, 0.3, 0.3);
+        },
+        bomb() {
+          init();
+          playTone(110, 'sawtooth', 0.55, 0, 0.35);
+          playTone(65, 'square', 0.65, 0.05, 0.35);
+          const bufferSize = ctx.sampleRate * 0.5;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.15));
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.4, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+          noise.connect(gain);
+          gain.connect(ctx.destination);
+          noise.start();
+        }
+      };
+    })();
+
+    /* =========================================
+       3. GAME STATE & PEERJS NETWORKING
+       ========================================= */
+    const CARD_TYPES = {
+      fish: { id: 'fish', emoji: '🐟', name: 'Ikan', pts: 1, label: '+1 Poin' },
+      cat:  { id: 'cat',  emoji: '👑', name: 'Kucing Emas', pts: 2, label: '+2 Poin' },
+      bomb: { id: 'bomb', emoji: '💣', name: 'Ranjau!', pts: -2, label: '-2 Poin' }
+    };
+
+    let peer = null;
+    let conn = null;
+    let isHost = false;
+    let heartbeatInterval = null;
+    let lastPongTime = Date.now();
+    let disconnectHandled = false;
+
+    let state = {
+      round: 1,
+      myScore: 0,
+      peerScore: 0,
+      myRole: 'guesser', // 'dealer' | 'guesser'
+      phase: 'rps',      // 'rps' | 'arranging' | 'guessing' | 'round_over'
+      deck: [],
+      selectedSwapIdx: null,
+      picksMade: 0,
+      roundPointsEarned: 0,
+      myRps: null,
+      peerRps: null,
+      peerShufflingCount: 0
+    };
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+      return code;
+    }
+
+    function createInitialDeck() {
+      const raw = ['fish', 'fish', 'fish', 'cat', 'bomb'];
+      for (let i = raw.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [raw[i], raw[j]] = [raw[j], raw[i]];
+      }
+      return raw.map(type => ({ type, revealed: false }));
+    }
+
+    function createRoom() {
+      AudioEngine.click();
+      requestWakeLock();
+      const code = generateRoomCode();
+      document.getElementById('btnCreateRoom').disabled = true;
+
+      peer = new Peer('samudrabom-' + code);
+
+      peer.on('open', () => {
+        isHost = true;
+        document.getElementById('hostWaitingArea').style.display = 'block';
+        document.getElementById('displayRoomCode').textContent = code;
+        showToast('Room dibuat! Bagikan kode ' + code);
+      });
+
+      peer.on('connection', (connection) => {
+        conn = connection;
+        setupConnection();
+      });
+
+      peer.on('error', (err) => {
+        showToast('Gagal membuat room (' + err.type + '). Coba lagi.', true);
+        document.getElementById('btnCreateRoom').disabled = false;
+      });
+    }
+
+    function joinRoom() {
+      AudioEngine.click();
+      requestWakeLock();
+      const code = document.getElementById('inputRoomCode').value.trim().toUpperCase();
+      if (code.length !== 4) {
+        showToast('Masukkan 4 huruf kode room!', true);
+        return;
+      }
+
+      document.getElementById('btnJoinRoom').disabled = true;
+      showToast('Menghubungkan ke kapal lawan...');
+
+      peer = new Peer();
+
+      peer.on('open', () => {
+        isHost = false;
+        conn = peer.connect('samudrabom-' + code, { reliable: true });
+        setupConnection();
+      });
+
+      peer.on('error', () => {
+        showToast('Room tidak ditemukan. Cek kodenya lagi!', true);
+        document.getElementById('btnJoinRoom').disabled = false;
+      });
+    }
+
+    function setupConnection() {
+      conn.on('open', () => {
+        AudioEngine.lock();
+        showToast('Terhubung! Mulai Suit Penentu Giliran ⚔️');
+        startHeartbeat();
+        enterRpsPhase();
+      });
+
+      conn.on('data', (data) => {
+        lastPongTime = Date.now();
+        if (data.type === 'PING') {
+          sendData({ type: 'PONG' });
+          return;
+        }
+        if (data.type === 'PONG') return;
+        handlePeerMessage(data);
+      });
+
+      conn.on('close', () => triggerDisconnect('Lawan menutup permainan atau keluar dari room.'));
+      conn.on('error', () => triggerDisconnect('Koneksi terputus secara tiba-tiba.'));
+    }
+
+    function startHeartbeat() {
+      lastPongTime = Date.now();
+      clearInterval(heartbeatInterval);
+      heartbeatInterval = setInterval(() => {
+        if (!conn || !conn.open) {
+          triggerDisconnect('Koneksi dengan HP lawan terputus.');
+          return;
+        }
+        if (Date.now() - lastPongTime > 8000) {
+          triggerDisconnect('Lawan tidak merespons (keluar aplikasi / sinyal hilang).');
+          return;
+        }
+        sendData({ type: 'PING' });
+      }, 2500);
+    }
+
+    function triggerDisconnect(reason) {
+      if (disconnectHandled) return;
+      disconnectHandled = true;
+      clearInterval(heartbeatInterval);
+      document.getElementById('disconnectDesc').textContent = reason;
+      document.getElementById('disconnectModal').classList.add('active');
+    }
+
+    window.addEventListener('beforeunload', () => {
+      if (conn && conn.open) {
+        conn.send({ type: 'PEER_LEFT' });
+      }
+    });
+
+    function sendData(payload) {
+      if (conn && conn.open) {
+        conn.send(payload);
+      }
+    }
+
+    /* =========================================
+       4. ASYMMETRIC RPS (SUIT PENENTU GILIRAN)
+       ========================================= */
+    function enterRpsPhase() {
+      state.phase = 'rps';
+      state.myRps = null;
+      state.peerRps = null;
+      document.getElementById('roundBadge').textContent = 'Suit Giliran';
+      document.querySelectorAll('.rps-btn').forEach(b => b.classList.remove('selected'));
+      document.getElementById('rpsStatusText').textContent = 'Pilih senjatamu sekarang!';
+      showScreen('rpsScreen');
+    }
+
+    function pickRps(choice) {
+      if (state.myRps !== null) return;
+      AudioEngine.bubblePop();
+      state.myRps = choice;
+
+      document.querySelectorAll('.rps-btn').forEach(b => b.classList.remove('selected'));
+      document.getElementById('rps-' + choice).classList.add('selected');
+
+      const names = { rock: '✊ Batu', scissors: '✌️ Gunting', paper: '✋ Kertas' };
+      document.getElementById('rpsStatusText').textContent =
+        state.peerRps ? 'Membuka hasil suit...' : `Kamu pilih ${names[choice]}. Menunggu lawan...`;
+
+      sendData({ type: 'RPS_CHOICE', choice });
+      checkRpsWinner();
+    }
+
+    function checkRpsWinner() {
+      if (!state.myRps || !state.peerRps) return;
+
+      const names = { rock: '✊ Batu', scissors: '✌️ Gunting', paper: '✋ Kertas' };
+      const me = state.myRps;
+      const op = state.peerRps;
+
+      if (me === op) {
+        AudioEngine.swap();
+        document.getElementById('rpsStatusText').textContent =
+          `Seri! Kalian sama-sama pilih ${names[me]}. Pilih ulang!`;
+        setTimeout(() => {
+          state.myRps = null;
+          state.peerRps = null;
+          document.querySelectorAll('.rps-btn').forEach(b => b.classList.remove('selected'));
+          document.getElementById('rpsStatusText').textContent = 'Seri! Pilih lagi!';
+        }, 1200);
+        return;
+      }
+
+      const iWon =
+        (me === 'rock' && op === 'scissors') ||
+        (me === 'scissors' && op === 'paper') ||
+        (me === 'paper' && op === 'rock');
+
+      if (iWon) {
+        AudioEngine.cat();
+        document.getElementById('rpsStatusText').textContent =
+          `Menang! ${names[me]} mengalahkan ${names[op]}. Kamu jadi Penata Pertama!`;
+        state.myRole = 'dealer';
+      } else {
+        AudioEngine.flip();
+        document.getElementById('rpsStatusText').textContent =
+          `Kalah! ${names[op]} mengalahkan ${names[me]}. Lawan jadi Penata Pertama!`;
+        state.myRole = 'guesser';
+      }
+
+      setTimeout(() => {
+        document.getElementById('scoreboard').style.display = 'grid';
+        showScreen('gameScreen');
+        startRound(true);
+      }, 1600);
+    }
+
+    /* =========================================
+       5. ROUND LOGIC & REAL-TIME SYNC
+       ========================================= */
+    function startRound(isFirst = false) {
+      if (!isFirst) {
+        state.round += 1;
+        state.myRole = state.myRole === 'dealer' ? 'guesser' : 'dealer';
+      }
+      state.phase = 'arranging';
+      state.selectedSwapIdx = null;
+      state.picksMade = 0;
+      state.roundPointsEarned = 0;
+      document.getElementById('roundModal').classList.remove('active');
+
+      if (state.myRole === 'dealer') {
+        state.deck = createInitialDeck();
+        sendData({
+          type: 'DECK_INIT',
+          round: state.round,
+          deck: state.deck
+        });
+      } else {
+        // Guesser initializes 5 hidden placeholder cards immediately so screen is never empty/stuck
+        state.deck = Array.from({ length: 5 }, () => ({ type: 'fish', revealed: false }));
+      }
+      renderGame();
+    }
+
+    function handlePeerMessage(msg) {
+      switch (msg.type) {
+        case 'PEER_LEFT':
+          triggerDisconnect('Lawan keluar dari permainan.');
+          break;
+
+        case 'RPS_CHOICE':
+          state.peerRps = msg.choice;
+          if (!state.myRps) {
+            document.getElementById('rpsStatusText').textContent = 'Lawan sudah memilih! Giliranmu!';
+          }
+          checkRpsWinner();
+          break;
+
+        case 'DECK_INIT':
+          // Received by Guesser
+          state.round = msg.round;
+          state.myRole = 'guesser';
+          state.phase = 'arranging';
+          state.deck = msg.deck;
+          state.picksMade = 0;
+          state.roundPointsEarned = 0;
+          document.getElementById('roundModal').classList.remove('active');
+          renderGame();
+          break;
+
+        case 'LIVE_SWAP_ANIM':
+          // Guesser sees Dealer actively shuffling cards in real-time!
+          if (state.myRole === 'guesser' && state.phase === 'arranging') {
+            AudioEngine.bubblePop();
+            animatePeerShuffle(msg.fromIdx, msg.toIdx);
+          }
+          break;
+
+        case 'DECK_LOCKED':
+          state.deck = msg.deck;
+          state.phase = 'guessing';
+          AudioEngine.lock();
+          showToast('Susunan dikunci! Pilih 2 kerang tertutup 🐚');
+          renderGame();
+          break;
+
+        case 'CARD_PICKED':
+          processCardReveal(msg.index);
+          break;
+
+        case 'NEXT_ROUND_TRIGGER':
+          startRound(false);
+          break;
+      }
+    }
+
+    function animatePeerShuffle(idxA, idxB) {
+      const slots = document.querySelectorAll('.card-slot');
+      if (slots[idxA]) {
+        slots[idxA].classList.remove('shuffling-anim');
+        void slots[idxA].offsetWidth;
+        slots[idxA].classList.add('shuffling-anim');
+      }
+      if (slots[idxB]) {
+        slots[idxB].classList.remove('shuffling-anim');
+        void slots[idxB].offsetWidth;
+        slots[idxB].classList.add('shuffling-anim');
+      }
+      document.getElementById('statusToast').textContent =
+        `👀 Lawan menukar posisi Kartu #${idxA + 1} ↔ #${idxB + 1}!`;
+    }
+
+    function swapDealerCards(fromIdx, toIdx) {
+      if (fromIdx === toIdx) return;
+      AudioEngine.swap();
+      const temp = state.deck[fromIdx];
+      state.deck[fromIdx] = state.deck[toIdx];
+      state.deck[toIdx] = temp;
+      state.selectedSwapIdx = null;
+
+      // Broadcast live shuffle animation to opponent!
+      sendData({ type: 'LIVE_SWAP_ANIM', fromIdx, toIdx });
+      renderGame();
+    }
+
+    function onCardClick(index) {
+      // DEALER: Tap-to-swap fallback alongside drag-and-drop
+      if (state.myRole === 'dealer' && state.phase === 'arranging') {
+        if (state.selectedSwapIdx === null) {
+          AudioEngine.click();
+          state.selectedSwapIdx = index;
+          renderGame();
+        } else if (state.selectedSwapIdx === index) {
+          AudioEngine.click();
+          state.selectedSwapIdx = null;
+          renderGame();
+        } else {
+          swapDealerCards(state.selectedSwapIdx, index);
+        }
+        return;
+      }
+
+      // GUESSER: Picking closed cards
+      if (state.myRole === 'guesser' && state.phase === 'guessing') {
+        if (state.deck[index].revealed || state.picksMade >= 2) return;
+        sendData({ type: 'CARD_PICKED', index });
+        processCardReveal(index);
+      }
+    }
+
+    function lockDeck() {
+      if (state.myRole !== 'dealer' || state.phase !== 'arranging') return;
+      AudioEngine.lock();
+      state.selectedSwapIdx = null;
+      state.phase = 'guessing';
+      sendData({
+        type: 'DECK_LOCKED',
+        deck: state.deck
+      });
+      renderGame();
+    }
+
+    function processCardReveal(index) {
+      const card = state.deck[index];
+      card.revealed = true;
+      state.picksMade += 1;
+
+      const cardInfo = CARD_TYPES[card.type];
+      state.roundPointsEarned += cardInfo.pts;
+
+      AudioEngine.flip();
+      setTimeout(() => {
+        if (card.type === 'fish') AudioEngine.fish();
+        if (card.type === 'cat') AudioEngine.cat();
+        if (card.type === 'bomb') {
+          AudioEngine.bomb();
+          document.body.classList.remove('shake-screen');
+          void document.body.offsetWidth;
+          document.body.classList.add('shake-screen');
+          if (navigator.vibrate) navigator.vibrate([200, 100, 300]);
+        }
+      }, 220);
+
+      renderGame();
+
+      const hitBomb = card.type === 'bomb';
+      if (hitBomb || state.picksMade >= 2) {
+        state.phase = 'round_over';
+
+        if (state.myRole === 'guesser') {
+          state.myScore += state.roundPointsEarned;
+        } else {
+          state.peerScore += state.roundPointsEarned;
+        }
+
+        setTimeout(() => {
+          state.deck.forEach(c => c.revealed = true);
+          renderGame();
+          showRoundSummary(hitBomb);
+        }, 1100);
+      }
+    }
+
+    function showRoundSummary(hitBomb) {
+      const modal = document.getElementById('roundModal');
+      const emoji = document.getElementById('modalEmoji');
+      const title = document.getElementById('modalTitle');
+      const desc = document.getElementById('modalDesc');
+
+      const guesserName = state.myRole === 'guesser' ? 'Kamu' : 'Lawan';
+      const ptsText = state.roundPointsEarned >= 0
+        ? `+${state.roundPointsEarned} poin`
+        : `${state.roundPointsEarned} poin`;
+
+      if (hitBomb) {
+        emoji.textContent = '💥';
+        title.textContent = 'DUAAR! Kena Ranjau!';
+        desc.textContent = `${guesserName} membuka ranjau laut dan mendapat total ${ptsText} di ronde ini.`;
+      } else {
+        emoji.textContent = state.roundPointsEarned >= 3 ? '👑' : '🐟';
+        title.textContent = 'Aman! 2 Kerang Terbuka';
+        desc.textContent = `${guesserName} menghindari ranjau dan mengumpulkan ${ptsText}!`;
+      }
+
+      updateScoreboardUI();
+      modal.classList.add('active');
+    }
+
+    function requestNextRound() {
+      AudioEngine.click();
+      sendData({ type: 'NEXT_ROUND_TRIGGER' });
+      startRound(false);
+    }
+
+    /* =========================================
+       6. TOUCH & MOUSE DRAG-AND-DROP FOR DEALER
+       ========================================= */
+    let dragSourceIdx = null;
+    let dragTargetIdx = null;
+
+    function attachDragEvents(slot, idx) {
+      if (state.myRole !== 'dealer' || state.phase !== 'arranging') return;
+
+      slot.addEventListener('pointerdown', (e) => {
+        dragSourceIdx = idx;
+        dragTargetIdx = null;
+        slot.classList.add('dragging-source');
+      });
+
+      slot.addEventListener('pointermove', (e) => {
+        if (dragSourceIdx === null) return;
+        const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
+        const targetSlot = elemBelow ? elemBelow.closest('.card-slot') : null;
+
+        document.querySelectorAll('.card-slot').forEach(s => s.classList.remove('drag-over'));
+        if (targetSlot) {
+          const tIdx = Number(targetSlot.dataset.index);
+          if (!isNaN(tIdx) && tIdx !== dragSourceIdx) {
+            dragTargetIdx = tIdx;
+            targetSlot.classList.add('drag-over');
+          } else {
+            dragTargetIdx = null;
+          }
+        }
+      });
+
+      slot.addEventListener('pointerup', () => {
+        document.querySelectorAll('.card-slot').forEach(s => {
+          s.classList.remove('dragging-source', 'drag-over');
+        });
+        if (dragSourceIdx !== null && dragTargetIdx !== null && dragSourceIdx !== dragTargetIdx) {
+          swapDealerCards(dragSourceIdx, dragTargetIdx);
+        }
+        dragSourceIdx = null;
+        dragTargetIdx = null;
+      });
+    }
+
+    /* =========================================
+       7. UI RENDERING
+       ========================================= */
+    function updateScoreboardUI() {
+      document.getElementById('roundBadge').textContent = `Ronde ${state.round}`;
+      document.getElementById('scoreMe').textContent = state.myScore;
+      document.getElementById('scorePeer').textContent = state.peerScore;
+
+      const labelMe = document.getElementById('labelMe');
+      const labelPeer = document.getElementById('labelPeer');
+      const boxMe = document.getElementById('scoreBoxMe');
+      const boxPeer = document.getElementById('scoreBoxPeer');
+
+      if (state.myRole === 'dealer') {
+        labelMe.textContent = 'Kamu (Penata)';
+        labelPeer.textContent = 'Lawan (Penebak)';
+        boxMe.classList.toggle('active-turn', state.phase === 'arranging');
+        boxPeer.classList.toggle('active-turn', state.phase === 'guessing');
+      } else {
+        labelMe.textContent = 'Kamu (Penebak)';
+        labelPeer.textContent = 'Lawan (Penata)';
+        boxMe.classList.toggle('active-turn', state.phase === 'guessing');
+        boxPeer.classList.toggle('active-turn', state.phase === 'arranging');
+      }
+    }
+
+    function renderGame() {
+      updateScoreboardUI();
+
+      const banner = document.getElementById('roleBanner');
+      const roleTitle = document.getElementById('roleTitle');
+      const roleDesc = document.getElementById('roleDesc');
+      const statusToast = document.getElementById('statusToast');
+      const btnLock = document.getElementById('btnLockDeck');
+      const grid = document.getElementById('cardsGrid');
+
+      if (state.myRole === 'dealer') {
+        banner.classList.remove('guesser-mode');
+        if (state.phase === 'arranging') {
+          roleTitle.textContent = '👁️ Kamu Penata (Kartu Terbuka)';
+          roleDesc.textContent = 'Geser (drag) atau tap 2 kartu untuk menukar posisinya!';
+          statusToast.textContent = state.selectedSwapIdx !== null
+            ? `Pilih kartu tujuan untuk ditukar dengan #${state.selectedSwapIdx + 1}`
+            : 'Susun ranjau lautmu sekarang!';
+          btnLock.style.display = 'inline-flex';
+        } else {
+          roleTitle.textContent = '🎭 Mode Gertak (Bluffing!)';
+          roleDesc.textContent = 'Lawan sedang memilih 2 kerang tertutup. Kecoh ekspresinya!';
+          statusToast.textContent = `Lawan membuka ${state.picksMade} / 2 kartu...`;
+          btnLock.style.display = 'none';
+        }
+      } else {
+        banner.classList.add('guesser-mode');
+        btnLock.style.display = 'none';
+        if (state.phase === 'arranging') {
+          roleTitle.textContent = '🐚 Kamu Penebak (Kartu Tertutup)';
+          roleDesc.textContent = 'Perhatikan layar! Lawan sedang mengacak-acak susunan kartu...';
+          statusToast.textContent = 'Menunggu lawan mengunci kartu...';
+        } else {
+          roleTitle.textContent = '🎯 Giliranmu Memilih!';
+          roleDesc.textContent = 'Ketuk 2 kerang tertutup untuk dibuka. Hindari Ranjau!';
+          statusToast.textContent = `Sisa pilihanmu: ${2 - state.picksMade} kartu`;
+        }
+      }
+
+      grid.innerHTML = '';
+      state.deck.forEach((card, idx) => {
+        const info = CARD_TYPES[card.type];
+        const slot = document.createElement('div');
+        slot.className = 'card-slot';
+        slot.dataset.index = idx;
+
+        // Strictly closed for Guesser unless revealed!
+        const shouldShowFront = (state.myRole === 'dealer') || Boolean(card.revealed);
+
+        if (shouldShowFront) slot.classList.add('flipped');
+        if (state.selectedSwapIdx === idx) slot.classList.add('selected-swap');
+        if (card.revealed && state.phase !== 'arranging') slot.classList.add('revealed-highlight');
+
+        slot.onclick = () => onCardClick(idx);
+        attachDragEvents(slot, idx);
+
+        const dragBadge = (state.myRole === 'dealer' && state.phase === 'arranging')
+          ? '<span class="drag-hint-icon">✥</span>'
+          : '';
+
+        slot.innerHTML = `
+          <div class="card-inner">
+            <div class="card-face card-back">
+              <span class="card-number-tag">#${idx + 1}</span>
+            </div>
+            <div class="card-face card-front type-${info.id}">
+              <span class="card-number-tag">#${idx + 1}</span>
+              ${dragBadge}
+              <div class="card-emoji">${info.emoji}</div>
+              <div class="card-name">${info.name}</div>
+              <div class="card-pts">${info.label}</div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(slot);
+      });
+    }
+  </script>
+</body>
+</html>
